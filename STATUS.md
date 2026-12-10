@@ -1,11 +1,11 @@
 # LawDiff 项目状态
 
-**阶段 1 已实现待核验**（2026-12-10）。核心语法与四个求值函数已写入 Lean 库，工具链已固定为 Lean 4.24.0。
+**阶段 1 已通过 Lean 类型检查**（2026-12-10）。核心语法与四个求值函数已写入 Lean 库，工具链已固定为 Lean 4.24.0。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
 | 0 | 研究规格、决策、相关工作、执行约定与合成案例预期 | 阶段 0 已完成 |
-| 1 | Lean 工具链、核心语法与解释器 | 已实现待核验 |
+| 1 | Lean 工具链、核心语法与解释器 | 已通过 Lean 类型检查 |
 | 2 | 路径提取、路径正确性和覆盖证明 | 未开始 |
 | 3 | 通用原始差分、集合精确性和条目正确性 | 未开始 |
 | 4 | 合成案例建模、报告绑定与个案证明 | 未开始 |
@@ -24,7 +24,36 @@
 - 库配置与入口：[lean-toolchain](lean-toolchain)、[lakefile.toml](lakefile.toml)、[LawDiff.lean](LawDiff.lean)。版本依据与接口约定见[设计决策](docs/DECISIONS.md)。
 - [核心语法](LawDiff/Core/Syntax.lean)定义 Env、Expr、Guard、SymbolicOutcome、Outcome 和 DecisionTree。[解释器](LawDiff/Core/Eval.lean)按结构定义 evalExpr、evalGuard、evalLeaf 和 evalTree。本阶段交付定义，无新增定理。
 - 阶段 2 可按 `DecisionTree.ret` 和 `DecisionTree.ite` 提取路径，以 `Guard.top` 表示叶路径条件，用 `Guard.and`、`Guard.not` 累积条件，保留 `SymbolicOutcome n`。路径正确性将用 `evalGuard` 陈述前提，用 `evalTree` 与 `evalLeaf` 陈述结论。
-- 本阶段只读取规范与目录、查阅官方版本记录、写入配置和源码、更新文档并查看 Git 状态。依赖安装、Lake 构建、Lean 类型与证明检查、测试、实验、推送及发布均未执行。
+- 阶段 1 实现时只读取规范与目录、查阅官方版本记录、写入配置和源码、更新文档并查看 Git 状态。依赖安装、Lake 构建、Lean 类型与证明检查、测试、实验、推送及发布均未执行。
+
+## 阶段 1 定向核验记录（2026-12-10）
+
+- 固定工具链为 `leanprover/lean4:v4.24.0`。库入口导入 `LawDiff.Core.Eval`，后者导入 `LawDiff.Core.Syntax`，覆盖本次指定的三个模块。
+- 在 Ubuntu 的 `/home/hhr/LawDiff` 中执行一次 `lake build +LawDiff`。shell 退出码为 `127`，原始输出如下。
+
+```text
+zsh:1: command not found: lake
+```
+
+- 当前环境无法调用 Lake，Lean 类型检查未启动。源码及库配置均无修正，阶段 1 保持“已实现待核验”。完成核验需要环境中可调用固定版本的 Lake 和 Lean。阶段 2 仍为“未开始”。
+
+## 阶段 1 环境恢复与定向核验（2026-12-10）
+
+- Ubuntu 用户 `hhr` 的命令路径和 `~/.elan/bin` 中均未找到 elan、lean 或 lake。通过官方安装脚本以 `-y --default-toolchain none --no-modify-path` 安装 elan 4.5.0 到 `/home/hhr/.elan`，再执行 `/home/hhr/.elan/bin/elan toolchain install leanprover/lean4:v4.24.0` 安装固定版本。使用绝对路径调用工具，项目的 `lean-toolchain` 保持原值。
+- 工作目录为 `/home/hhr/LawDiff`。通过 `/home/hhr/.elan/bin/lean --version` 得到 `Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)`。
+- `elan which` 返回的工具链程序为 `/home/hhr/.elan/toolchains/leanprover--lean4---v4.24.0/bin/lean` 和 `/home/hhr/.elan/toolchains/leanprover--lean4---v4.24.0/bin/lake`。
+- 实际检查命令为 `"$HOME/.elan/bin/lake" build +LawDiff`，退出状态为 **0**。原始输出如下。
+
+```text
+info: lawdiff: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/4] Built LawDiff.Core.Syntax (328ms)
+✔ [3/4] Built LawDiff.Core.Eval (258ms)
+✔ [4/4] Built LawDiff (179ms)
+Build completed successfully (4 jobs).
+```
+
+本次首次检查即通过，覆盖 Syntax、Eval 和库入口。源码、导入和库配置均无需修正。Lake 在本次构建中生成了 manifest。阶段 2 保持“未开始”。
 
 ## 阶段 0 交付记录
 
