@@ -1,6 +1,6 @@
 # LawDiff 项目状态
 
-**阶段 3 已核验**（2026-12-10）。Lean 4.24.0 已检查原始差分的影响集合精确性和逐条内容正确性。
+**阶段 4 已核验**（2026-12-10）。合成补贴案例的实际报告与预期影响集合等价，两区域金额、差额及见证已核验，原始报告已导出。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | 1 | Lean 工具链、核心语法与解释器 | 已通过 Lean 类型检查 |
 | 2 | 路径提取、路径正确性和覆盖证明 | 已核验 |
 | 3 | 通用原始差分、集合精确性和条目正确性 | 已核验 |
-| 4 | 合成案例建模、报告绑定与个案证明 | 未开始 |
+| 4 | 合成案例建模、报告绑定与个案证明 | 已核验 |
 | 5 | 显式优先级规则及编译保持证明 | 未开始 |
 | 6 | 报告简化及保持证明 | 未开始 |
 | 7A | 2018 年真实案例的法源与建模规格 | 未开始 |
@@ -18,6 +18,62 @@
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 4 交付与核验记录
+
+[过渡期补贴模型与定理](LawDiff/Cases/TransitionalBenefit.lean)使用命名空间 `LawDiff.Cases.TransitionalBenefit`。两棵树共用 `Env 4`，索引 0、1、2、3 依次为 y、p、a、t。独立事实契约为 `Valid h ≡ 0 ≤ y ∧ (p = 0 ∨ p = 1) ∧ a ≤ t`。固定同一事实和观察日，旧世界延续原公式，新世界引入限时调整。原始案例规格见[预期区域](cases/synthetic/transitional_benefit/spec.md)。
+
+库入口 [LawDiff.lean](LawDiff.lean) 导入案例模块，项目 [README](README.md) 同步进度。[导出脚本](scripts/ExportTransitionalBenefit.lean)读取唯一的 `caseReport := rawDiff oldTree newTree`，从每个 ReportEntry 的字段渲染 Markdown。旧树 3 条路径与新树 5 条路径产生的 15 个条目全部保留。[生成报告](cases/synthetic/transitional_benefit/report.md)后半部分是有独立证明的人工摘要。Lean 核验覆盖报告数据和摘要定理，文本渲染由该脚本完成。
+
+### 结论与证明依赖
+
+下表的 h 遍历全部 `Env 4`，金额以分计。为便于阅读，表中 O、N 分别表示 `evalTree oldTree h`、`evalTree newTree h`，Δ 表示 `outcomeDelta O N`。
+
+| 定理 | 已核验的陈述 |
+| --- | --- |
+| `oldTree_eval`、`newTree_eval` | O = value (oldAmount h)，N = value (newAmount h)。两公式在 p = 1 时均为 50000；其余情形旧额为 max(100000 − y, 0)，新额在 100 ≤ t < 200 且 100 ≤ a 时为 max(120000 − y, 0)，否则沿用旧额。 |
+| `caseReport_exact` | ReportHolds caseReport h ↔ O ≠ N，直接实例化 rawDiff_exact。 |
+| `caseReport_entry_correct` | 对每个 q ∈ caseReport，若 evalGuard q.condition h = true，则两叶分别求值到 O、N，且 q.delta.map (fun e => evalExpr e h) = Δ。直接实例化 rawDiff_entry_correct。 |
+| `report_iff_D` | Valid h → (ReportHolds caseReport h ↔ D h)，其中 W ≡ p = 0 ∧ 100 ≤ t < 200 ∧ 100 ≤ a，D ≡ W ∧ y < 120000。 |
+| `region1_amounts` | Valid h → (W ∧ 0 ≤ y ∧ y < 100000) → O = value (100000 − y) ∧ N = value (120000 − y) ∧ Δ = some 20000。 |
+| `region2_amounts` | Valid h → (W ∧ 100000 ≤ y ∧ y < 120000) → O = value 0 ∧ N = value (120000 − y) ∧ Δ = some (120000 − y)。 |
+| `unchanged_outside` | Valid h → ¬D h → O = N。 |
+| `region1_witness`、`region2_witness` | (0,0,100,100) 满足 Valid ∧ Region1，(119999,0,100,199) 满足 Valid ∧ Region2。 |
+
+人工步骤包括用 `benefitAt_eval` 将收入阈值两侧对应到 max，用 `adjustmentDates_eval` 解释日期守卫，再按保护标记和窗口判定比较两套公式。`report_iff_D` 在通用集合精确性的基础上用整数算术确定影响上限。区域金额证明用 `amounts_in_window` 代入两棵树的金额，在第一区域消去共同的收入项，在第二区域证明旧额为零。区外不变由 `caseReport_exact` 和 `report_iff_D` 推出。两个具体见证分别用 `decide` 核验。
+
+### 执行记录
+
+在 `/home/hhr/LawDiff` 使用 `leanprover/lean4:v4.24.0`。首次执行 `/home/hhr/.elan/bin/lake build +LawDiff` 退出码为 1：`newTree_eval` 的正窗口条件分支仍有未解目标，`unchanged_outside` 所用的 `by_contra` 在当前导入下不可用。仅修正这两处证明脚本，分别对公式条件显式分支和使用 `Decidable.byContradiction`。同一命令重查退出码为 0，首次成功后停止。成功输出及公理依赖如下。
+
+```text
+ℹ [4/8] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+ℹ [6/8] Replayed LawDiff.Diff.Raw
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [7/8] Built LawDiff.Cases.TransitionalBenefit (628ms)
+info: LawDiff/Cases/TransitionalBenefit.lean:138:0: 'LawDiff.Cases.TransitionalBenefit.oldTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:139:0: 'LawDiff.Cases.TransitionalBenefit.newTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:140:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:141:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:142:0: 'LawDiff.Cases.TransitionalBenefit.report_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:143:0: 'LawDiff.Cases.TransitionalBenefit.region1_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:144:0: 'LawDiff.Cases.TransitionalBenefit.region2_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:145:0: 'LawDiff.Cases.TransitionalBenefit.unchanged_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:146:0: 'LawDiff.Cases.TransitionalBenefit.region1_witness' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefit.lean:147:0: 'LawDiff.Cases.TransitionalBenefit.region2_witness' depends on axioms: [propext]
+✔ [8/8] Built LawDiff (255ms)
+Build completed successfully (8 jobs).
+```
+
+随后执行一次 `/home/hhr/.elan/bin/lake env lean --run scripts/ExportTransitionalBenefit.lean`，退出码为 0。
+
+```text
+Wrote 15 raw entries to cases/synthetic/transitional_benefit/report.md
+```
 
 ## 阶段 3 交付与核验记录
 
