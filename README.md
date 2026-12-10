@@ -2,7 +2,7 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
-**阶段 5 已核验。** 显式优先级规则已接入差分引擎。编译保持来源语义，补贴规则报告与原手写树报告覆盖相同案件。[案例报告](cases/synthetic/transitional_benefit/report.md) · [阶段表](STATUS.md)
+**阶段 6 已核验。** 通用简化保持报告覆盖和逐条内容，合成补贴报告由 15 条自动化简为 2 条。[简化报告](cases/synthetic/transitional_benefit/report-simplified.md) · [原始报告](cases/synthetic/transitional_benefit/report.md) · [阶段表](STATUS.md)
 
 ## 研究问题与目标成果
 

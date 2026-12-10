@@ -54,7 +54,7 @@ theorem oldRules_eq_tree (h : Env 4) : evalRules oldRules h = evalTree oldTree h
     (if evalGuard protection h then .value 50000 else
      if evalGuard (atMost 100000) h then evalLeaf (remainder 100000) h else .value 0)
   cases hp : evalGuard protection h <;> cases hb : evalGuard (atMost 100000) h <;>
-    simp [evalRules, applicable, oldRules, protectedRule, generalRules, List.filter_cons,
+    simp [evalRules, applicable, oldRules, protectedRule, generalRules,
       eval_not, hp, hb] <;> rfl
 
 theorem newRules_eq_tree (h : Env 4) : evalRules newRules h = evalTree newTree h := by
@@ -66,7 +66,7 @@ theorem newRules_eq_tree (h : Env 4) : evalRules newRules h = evalTree newTree h
   cases hp : evalGuard protection h <;> cases hw : evalGuard window h <;>
     cases ha : evalGuard (atMost 120000) h <;> cases hb : evalGuard (atMost 100000) h <;>
     simp [evalRules, applicable, newRules, protectedRule, adjustmentRules, generalRules,
-      List.filter_cons, eval_and, eval_not, hp, hw, ha, hb] <;> rfl
+      eval_and, eval_not, hp, hw, ha, hb] <;> rfl
 
 def ruleCaseReport : Report 4 := rulesDiff oldRules newRules
 

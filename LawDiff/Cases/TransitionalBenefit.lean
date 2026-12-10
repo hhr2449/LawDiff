@@ -120,7 +120,7 @@ theorem unchanged_outside (h : Env 4) (hv : Valid h) (hd : ¬ D h) :
   exact Decidable.byContradiction fun hne =>
     hd ((report_iff_D h hv).mp ((caseReport_exact h).mpr hne))
 
-private def facts (income protection acquired observed : Int) : Env 4
+def facts (income protection acquired observed : Int) : Env 4
   | 0 => income
   | 1 => protection
   | 2 => acquired

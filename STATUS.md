@@ -1,6 +1,6 @@
 # LawDiff 项目状态
 
-**阶段 5 已核验**（2026-12-10）。已核验来源规则的编译保持、差分精确性，以及补贴规则报告与阶段 4 报告的集合等价和逐条内容正确性。
+**阶段 6 已核验**（2026-12-11）。通用简化保持覆盖和完整条目内容。阶段 4 的 15 条报告已自动简化为 2 条，两条差额和非空见证均已核验。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | 3 | 通用原始差分、集合精确性和条目正确性 | 已核验 |
 | 4 | 合成案例建模、报告绑定与个案证明 | 已核验 |
 | 5 | 显式优先级规则及编译保持证明 | 已核验 |
-| 6 | 报告简化及保持证明 | 未开始 |
+| 6 | 报告简化及保持证明 | 已核验 |
 | 7A | 2018 年真实案例的法源与建模规格 | 未开始 |
 | 7B | 2018 年模型与完整报告 | 未开始 |
 | 8 | B1、主方法 M 与优化保持证明 | 未开始 |
@@ -18,6 +18,83 @@
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 6 交付与核验记录
+
+[通用简化与保持证明](LawDiff/Diff/Simplify.lean)接受任意 Report。[案例绑定](LawDiff/Cases/TransitionalBenefitSimplified.lean)定义 `simplifiedCaseReport := simplifyReport caseReport`。[简化导出脚本](scripts/ExportTransitionalBenefitSimplified.lean)与原导出脚本共用[行渲染代码](LawDiff/Cases/TransitionalBenefitRender.lean)。本次仅生成[简化报告](cases/synthetic/transitional_benefit/report-simplified.md)，[原报告](cases/synthetic/transitional_benefit/report.md)保留阶段 4 导出内容。
+
+为 Expr、Guard、SymbolicOutcome 增加语法可判定相等实例，公开原有四字段见证构造 facts，去除阶段 5 两处未使用的化简参数。库入口增加简化案例和共享渲染模块，README 更新进度，DECISIONS 记录简化顺序、删除与合并条件。
+
+### 核验性质
+
+以下通用定理对任意字段数、任意适型的表达式、守卫、报告及 h : Env n 成立。令 S = simplifyReport R，δ(q,h) = q.delta.map (fun e => evalExpr e h)。
+
+| 定理 | 陈述 |
+| --- | --- |
+| simplifyExpr_correct、simplifyGuard_correct | evalExpr (simplifyExpr e) h = evalExpr e h，evalGuard (simplifyGuard g) h = evalGuard g h。 |
+| guardUnsat_sound | guardUnsat g = true → evalGuard g h = false。 |
+| simplifyReport_content | 对所有 o v : Outcome、d : Option Int，ReportContent S h o v d ↔ ReportContent R h o v d。ReportContent 表示存在一个成立条目，其叶值分别为 o、v 且 δ(q,h) = d。 |
+| simplifyReport_holds | ReportHolds S h ↔ ReportHolds R h。 |
+| simplifyReport_entry_correct | 若所有 q ∈ R 在条件成立时都满足 evalLeaf q.oldOutcome h = o ∧ evalLeaf q.newOutcome h = v ∧ δ(q,h) = d，则所有 q ∈ S 在条件成立时也满足这三个等式。 |
+
+在案例中，`simplified_iff_original` 对应原报告，`simplified_iff_D` 在原 Valid 域内对应 D。`simplified_entry_correct` 将原有逐条正确性转移到新条目。`simplified_deltas` 直接核验生成列表的差额列为 [some (lit 20000), some (sub (lit 120000) (var 0))]。`simplified_witnesses` 核验两个见证均有效，按报告顺序分别命中 [true,false] 和 [false,true]。
+
+实得 15 → 2 条。第一条保留 y ≤ 100000，第二条保留 100000 < y、y ≤ 120000 及新额非零条件。前者还保留了可由较紧收入上界推出的 y ≤ 120000。在有效域上解读端点时，y = 100000 命中第一条，y = 120000 不命中任何条目。通用简化未读取人工分区。该保持契约同样可用于 rulesDiff 的输出，本次仅导出手写树产生的阶段 4 原始报告的简化结果。
+
+### 执行记录
+
+Ubuntu 项目根目录使用 `leanprover/lean4:v4.24.0`。首次执行 `/home/hhr/.elan/bin/lake build +LawDiff` 退出码 1，未解目标涉及合取展开时的列表成员全称量化，以及整数比较与差值判定的对应。修正证明中列表等价和布尔比较的改写后，同一命令退出码 0。成功输出如下。
+
+```text
+ℹ [4/14] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+ℹ [6/14] Replayed LawDiff.Diff.Raw
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [7/14] Replayed LawDiff.Cases.TransitionalBenefit
+info: LawDiff/Cases/TransitionalBenefit.lean:138:0: 'LawDiff.Cases.TransitionalBenefit.oldTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:139:0: 'LawDiff.Cases.TransitionalBenefit.newTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:140:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:141:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:142:0: 'LawDiff.Cases.TransitionalBenefit.report_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:143:0: 'LawDiff.Cases.TransitionalBenefit.region1_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:144:0: 'LawDiff.Cases.TransitionalBenefit.region2_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:145:0: 'LawDiff.Cases.TransitionalBenefit.unchanged_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:146:0: 'LawDiff.Cases.TransitionalBenefit.region1_witness' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefit.lean:147:0: 'LawDiff.Cases.TransitionalBenefit.region2_witness' depends on axioms: [propext]
+ℹ [9/14] Replayed LawDiff.Law.Compile
+info: LawDiff/Law/Compile.lean:71:0: 'LawDiff.Law.compileRules_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:72:0: 'LawDiff.Law.rulesDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:73:0: 'LawDiff.Law.rulesDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [10/14] Replayed LawDiff.Cases.TransitionalBenefitRules
+info: LawDiff/Cases/TransitionalBenefitRules.lean:102:0: 'LawDiff.Cases.TransitionalBenefitRules.oldRules_eq_tree' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:103:0: 'LawDiff.Cases.TransitionalBenefitRules.newRules_eq_tree' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:104:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_iff_caseReport' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:105:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:106:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [12/14] Built LawDiff.Diff.Simplify (1.4s)
+info: LawDiff/Diff/Simplify.lean:389:0: 'LawDiff.Diff.simplifyExpr_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:390:0: 'LawDiff.Diff.simplifyGuard_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:391:0: 'LawDiff.Diff.guardUnsat_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:392:0: 'LawDiff.Diff.simplifyReport_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:393:0: 'LawDiff.Diff.simplifyReport_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:394:0: 'LawDiff.Diff.simplifyReport_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [13/14] Built LawDiff.Cases.TransitionalBenefitSimplified (1.2s)
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:36:0: 'LawDiff.Cases.TransitionalBenefit.simplified_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:37:0: 'LawDiff.Cases.TransitionalBenefit.simplified_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:38:0: 'LawDiff.Cases.TransitionalBenefit.simplified_deltas' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:39:0: 'LawDiff.Cases.TransitionalBenefit.simplified_witnesses' depends on axioms: [propext, Quot.sound]
+✔ [14/14] Built LawDiff (200ms)
+Build completed successfully (14 jobs).
+```
+
+`/home/hhr/.elan/bin/lake env lean --run scripts/ExportTransitionalBenefitSimplified.lean` 一次导出成功，退出码 0。
+
+```text
+Wrote 2 simplified entries from 15 raw entries to cases/synthetic/transitional_benefit/report-simplified.md
+```
 
 ## 阶段 5 交付与核验记录
 
