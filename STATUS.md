@@ -1,11 +1,11 @@
 # LawDiff 项目状态
 
-**阶段 0 已完成**（2026-12-10）。已固定共同事实域、两类查询、核心求值、两项证明目标、三种比较方法和合成补贴的独立预期。当前没有阻塞核心语义实现的未决问题。
+**阶段 1 已实现待核验**（2026-12-10）。核心语法与四个求值函数已写入 Lean 库，工具链已固定为 Lean 4.24.0。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
 | 0 | 研究规格、决策、相关工作、执行约定与合成案例预期 | 阶段 0 已完成 |
-| 1 | Lean 工具链、核心语法与解释器 | 未开始 |
+| 1 | Lean 工具链、核心语法与解释器 | 已实现待核验 |
 | 2 | 路径提取、路径正确性和覆盖证明 | 未开始 |
 | 3 | 通用原始差分、集合精确性和条目正确性 | 未开始 |
 | 4 | 合成案例建模、报告绑定与个案证明 | 未开始 |
@@ -18,6 +18,13 @@
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 1 交付记录
+
+- 库配置与入口：[lean-toolchain](lean-toolchain)、[lakefile.toml](lakefile.toml)、[LawDiff.lean](LawDiff.lean)。版本依据与接口约定见[设计决策](docs/DECISIONS.md)。
+- [核心语法](LawDiff/Core/Syntax.lean)定义 Env、Expr、Guard、SymbolicOutcome、Outcome 和 DecisionTree。[解释器](LawDiff/Core/Eval.lean)按结构定义 evalExpr、evalGuard、evalLeaf 和 evalTree。本阶段交付定义，无新增定理。
+- 阶段 2 可按 `DecisionTree.ret` 和 `DecisionTree.ite` 提取路径，以 `Guard.top` 表示叶路径条件，用 `Guard.and`、`Guard.not` 累积条件，保留 `SymbolicOutcome n`。路径正确性将用 `evalGuard` 陈述前提，用 `evalTree` 与 `evalLeaf` 陈述结论。
+- 本阶段只读取规范与目录、查阅官方版本记录、写入配置和源码、更新文档并查看 Git 状态。依赖安装、Lake 构建、Lean 类型与证明检查、测试、实验、推送及发布均未执行。
 
 ## 阶段 0 交付记录
 

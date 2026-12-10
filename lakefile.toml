@@ -1,0 +1,5 @@
+name = "lawdiff"
+defaultTargets = ["LawDiff"]
+
+[[lean_lib]]
+name = "LawDiff"
