@@ -1,1 +1,1 @@
-import LawDiff.Core.Paths
+import LawDiff.Diff.Raw

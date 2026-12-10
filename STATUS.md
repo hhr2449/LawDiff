@@ -1,13 +1,13 @@
 # LawDiff 项目状态
 
-**阶段 2 已核验**（2026-12-10）。Lean 4.24.0 已检查路径提取以及路径正确性和覆盖性定理。
+**阶段 3 已核验**（2026-12-10）。Lean 4.24.0 已检查原始差分的影响集合精确性和逐条内容正确性。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
 | 0 | 研究规格、决策、相关工作、执行约定与合成案例预期 | 阶段 0 已完成 |
 | 1 | Lean 工具链、核心语法与解释器 | 已通过 Lean 类型检查 |
 | 2 | 路径提取、路径正确性和覆盖证明 | 已核验 |
-| 3 | 通用原始差分、集合精确性和条目正确性 | 未开始 |
+| 3 | 通用原始差分、集合精确性和条目正确性 | 已核验 |
 | 4 | 合成案例建模、报告绑定与个案证明 | 未开始 |
 | 5 | 显式优先级规则及编译保持证明 | 未开始 |
 | 6 | 报告简化及保持证明 | 未开始 |
@@ -18,6 +18,48 @@
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 3 交付与核验记录
+
+新增 [Report.lean](LawDiff/Diff/Report.lean) 和 [Raw.lean](LawDiff/Diff/Raw.lean)。库入口 [LawDiff.lean](LawDiff.lean) 导入 Raw，[README](README.md) 与本阶段表同步进度。条目只包含 condition、oldOutcome、newOutcome 和 delta 四个语义字段。来源引用与追踪留到来源模型接入时实现。
+
+- `Report n = List (ReportEntry n)`。`ReportHolds R h := ∃ q ∈ R, evalGuard q.condition h = true`。
+- `leafDifferent` 对两个金额叶生成表达式不等守卫，对两个相同的非金额标签生成 bot，对不同标签生成 top。`rawDiff oldTree newTree` 为两侧路径的每个有序对生成一个条目，条件为旧路径条件、新路径条件及叶差异守卫的合取。保留全部路径对。
+- 两个金额叶的符号差额为 `some (Expr.sub newExpr oldExpr)`，其余为 none。语义差额 `outcomeDelta (.value u) (.value v) = some (v - u)`，其余为 none。
+
+以下定理对任意字段数及相应类型的参数成立。h 取遍全部 Env n。
+
+```lean
+leafDifferent_correct :
+  evalGuard (leafDifferent oldLeaf newLeaf) h = true ↔
+    evalLeaf oldLeaf h ≠ evalLeaf newLeaf h
+
+rawDiff_exact :
+  ReportHolds (rawDiff oldTree newTree) h ↔ evalTree oldTree h ≠ evalTree newTree h
+
+rawDiff_entry_correct :
+  q ∈ rawDiff oldTree newTree → evalGuard q.condition h = true →
+    evalLeaf q.oldOutcome h = evalTree oldTree h ∧
+    evalLeaf q.newOutcome h = evalTree newTree h ∧
+    q.delta.map (fun e => evalExpr e h) = outcomeDelta (evalTree oldTree h) (evalTree newTree h)
+```
+
+`leafDifferent_correct` 按两侧标签分类证明。`mem_rawDiff` 将条目成员关系还原为路径对，`entryFor_active` 用叶差异定理解释该条目的守卫。集合精确性的正向用两次 `paths_sound`，反向先用两次 `paths_complete` 取得见证，再用 `paths_sound` 确定叶值。条目内容定理用 `paths_sound` 对应两侧结果，再用 `leafDelta_correct` 证明整个 Option 相等。
+
+在 `/home/hhr/LawDiff` 使用 `leanprover/lean4:v4.24.0` 执行一次 `/home/hhr/.elan/bin/lake build +LawDiff`，退出码 0。原始输出含同一入口的公理依赖记录。
+
+```text
+ℹ [4/7] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+✔ [5/7] Built LawDiff.Diff.Report (236ms)
+ℹ [6/7] Built LawDiff.Diff.Raw (351ms)
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+✔ [7/7] Built LawDiff (234ms)
+Build completed successfully (7 jobs).
+```
 
 ## 阶段 2 交付与核验记录
 
