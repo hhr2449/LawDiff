@@ -1,12 +1,12 @@
 # LawDiff 项目状态
 
-**阶段 1 已通过 Lean 类型检查**（2026-12-10）。核心语法与四个求值函数已写入 Lean 库，工具链已固定为 Lean 4.24.0。
+**阶段 2 已核验**（2026-12-10）。Lean 4.24.0 已检查路径提取以及路径正确性和覆盖性定理。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
 | 0 | 研究规格、决策、相关工作、执行约定与合成案例预期 | 阶段 0 已完成 |
 | 1 | Lean 工具链、核心语法与解释器 | 已通过 Lean 类型检查 |
-| 2 | 路径提取、路径正确性和覆盖证明 | 未开始 |
+| 2 | 路径提取、路径正确性和覆盖证明 | 已核验 |
 | 3 | 通用原始差分、集合精确性和条目正确性 | 未开始 |
 | 4 | 合成案例建模、报告绑定与个案证明 | 未开始 |
 | 5 | 显式优先级规则及编译保持证明 | 未开始 |
@@ -18,6 +18,22 @@
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 2 交付与核验记录
+
+- 新增 [Paths.lean](LawDiff/Core/Paths.lean)，由库入口 [LawDiff.lean](LawDiff.lean) 导入。每条路径保留原符号叶。分支提取只给子路径前置守卫或其否定，按真、假分支顺序连接两个列表，保留不可满足的路径。
+- `paths_sound` 对树归纳并泛化路径。从成员关系定位子路径，从路径条件取得守卫值及子路径条件，由归纳假设得到整树与叶求值相等。`paths_complete` 在每个分支按输入下的守卫值选取子树，将其覆盖见证提升为父树路径。两条定理均量化全部 `Env n`，无需 Valid 前提。
+- 在 `/home/hhr/LawDiff` 使用 `leanprover/lean4:v4.24.0` 执行一次 `/home/hhr/.elan/bin/lake build +LawDiff`，退出码为 0。两条 `#print axioms` 在同一检查中输出。
+
+```text
+ℹ [4/5] Built LawDiff.Core.Paths (304ms)
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+✔ [5/5] Built LawDiff (166ms)
+Build completed successfully (5 jobs).
+```
+
+阶段 3 可对旧、新树各使用一次覆盖性，取得同一输入下成立的路径对，再用正确性把两侧的叶结果对应到各自整树的结果。这为后续证明路径对报告的无误报和无遗漏提供依据。
 
 ## 阶段 1 交付记录
 
