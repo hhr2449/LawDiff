@@ -1,6 +1,6 @@
 # LawDiff 项目状态
 
-**阶段 4 已核验**（2026-12-10）。合成补贴案例的实际报告与预期影响集合等价，两区域金额、差额及见证已核验，原始报告已导出。
+**阶段 5 已核验**（2026-12-10）。已核验来源规则的编译保持、差分精确性，以及补贴规则报告与阶段 4 报告的集合等价和逐条内容正确性。
 
 | 阶段 | 交付 | 状态 |
 | --- | --- | --- |
@@ -9,7 +9,7 @@
 | 2 | 路径提取、路径正确性和覆盖证明 | 已核验 |
 | 3 | 通用原始差分、集合精确性和条目正确性 | 已核验 |
 | 4 | 合成案例建模、报告绑定与个案证明 | 已核验 |
-| 5 | 显式优先级规则及编译保持证明 | 未开始 |
+| 5 | 显式优先级规则及编译保持证明 | 已核验 |
 | 6 | 报告简化及保持证明 | 未开始 |
 | 7A | 2018 年真实案例的法源与建模规格 | 未开始 |
 | 7B | 2018 年模型与完整报告 | 未开始 |
@@ -18,6 +18,84 @@
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 5 交付与核验记录
+
+[Rules.lean](LawDiff/Law/Rules.lean) 定义带来源的规则和独立解释器。[Compile.lean](LawDiff/Law/Compile.lean) 定义编译、保持定理与来源级差分。[TransitionalBenefitRules.lean](LawDiff/Cases/TransitionalBenefitRules.lean) 定义两组来源规则及其与阶段 4 的对应。库入口改为导入该案例模块；[设计决策](docs/DECISIONS.md) 记录语义、优先级依据和展开规模，[README](README.md) 同步进度。
+
+### 定理与适用范围
+
+通用定理位于 `LawDiff.Law`。对任意 n、两侧规则列表及任意 h : Env n 均成立，无需排序、唯一标识、唯一优先级或 Valid 前提。
+
+```lean
+compileRules_correct :
+  evalTree (compileRules rules) h = evalRules rules h
+
+rulesDiff_exact :
+  ReportHolds (rulesDiff oldRules newRules) h ↔ evalRules oldRules h ≠ evalRules newRules h
+
+rulesDiff_entry_correct :
+  q ∈ rulesDiff oldRules newRules → evalGuard q.condition h = true →
+    evalLeaf q.oldOutcome h = evalRules oldRules h ∧
+    evalLeaf q.newOutcome h = evalRules newRules h ∧
+    q.delta.map (fun e => evalExpr e h) = outcomeDelta (evalRules oldRules h) (evalRules newRules h)
+```
+
+一致性编译用阶段 3 的 `leafDifferent_correct` 将符号比较对应到实际叶值。对剩余规则归纳时保持不变量：已选列表与剩余适用规则拼接后，其来源求值等于对应子树求值。令初始选择为空得到编译保持定理，再代入 `rawDiff_exact` 和 `rawDiff_entry_correct` 得到来源报告定理。
+
+案例定理位于 `LawDiff.Cases.TransitionalBenefitRules`。`oldRules_eq_tree`、`newRules_eq_tree` 在所有 h : Env 4 上将两侧来源求值对应到原手写树。`ruleCaseReport := rulesDiff oldRules newRules`，`ruleCaseReport_iff_caseReport` 证明每个 h 上两份报告的 ReportHolds 等价。`ruleCaseReport_iff_D` 在原 Valid 域上证明命中当且仅当 D h。`ruleCaseReport_entry_correct` 对每个实际命中的新报告条目证明两叶与原手写树分别等值、差额 Option 与两树的 outcomeDelta 相等。两个区域的金额和区外不变分别由 `rules_region1_amounts`、`rules_region2_amounts`、`rules_unchanged_outside` 直接复用阶段 4 定理。
+
+### 执行记录
+
+在 `/home/hhr/LawDiff` 使用 `leanprover/lean4:v4.24.0` 执行 `/home/hhr/.elan/bin/lake build +LawDiff`。前两次退出码均为 1：首次在 `checkAgainst_correct` 中过早展开了抽象叶的求值，等值假设未能改写目标；调整化简范围后，相异分支仍须归约冲突叶。补上该分支的 `rfl` 后，同一命令退出码为 0。成功后停止。最终输出含两条关于冗余 `List.filter_cons` 参数的 linter 提示，以及同一入口的公理依赖记录。
+
+```text
+ℹ [4/11] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+ℹ [6/11] Replayed LawDiff.Diff.Raw
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [7/11] Replayed LawDiff.Cases.TransitionalBenefit
+info: LawDiff/Cases/TransitionalBenefit.lean:138:0: 'LawDiff.Cases.TransitionalBenefit.oldTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:139:0: 'LawDiff.Cases.TransitionalBenefit.newTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:140:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:141:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:142:0: 'LawDiff.Cases.TransitionalBenefit.report_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:143:0: 'LawDiff.Cases.TransitionalBenefit.region1_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:144:0: 'LawDiff.Cases.TransitionalBenefit.region2_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:145:0: 'LawDiff.Cases.TransitionalBenefit.unchanged_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:146:0: 'LawDiff.Cases.TransitionalBenefit.region1_witness' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefit.lean:147:0: 'LawDiff.Cases.TransitionalBenefit.region2_witness' depends on axioms: [propext]
+ℹ [9/11] Built LawDiff.Law.Compile (355ms)
+info: LawDiff/Law/Compile.lean:71:0: 'LawDiff.Law.compileRules_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:72:0: 'LawDiff.Law.rulesDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:73:0: 'LawDiff.Law.rulesDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+⚠ [10/11] Built LawDiff.Cases.TransitionalBenefitRules (693ms)
+warning: LawDiff/Cases/TransitionalBenefitRules.lean:57:72: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [evalRules, applicable, oldRules, protectedRule, generalRules, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵eval_not, hp, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LawDiff/Cases/TransitionalBenefitRules.lean:69:6: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [evalRules, applicable, newRules, protectedRule, adjustmentRules, generalRules, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵eval_and,
+  ̲  ̲ ̲ ̲ ̲ ̲eval_not, hp, hw, ha, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: LawDiff/Cases/TransitionalBenefitRules.lean:102:0: 'LawDiff.Cases.TransitionalBenefitRules.oldRules_eq_tree' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:103:0: 'LawDiff.Cases.TransitionalBenefitRules.newRules_eq_tree' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:104:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_iff_caseReport' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:105:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:106:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+✔ [11/11] Built LawDiff (245ms)
+Build completed successfully (11 jobs).
+```
 
 ## 阶段 4 交付与核验记录
 

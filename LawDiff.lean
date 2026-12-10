@@ -1,1 +1,1 @@
-import LawDiff.Cases.TransitionalBenefit
+import LawDiff.Cases.TransitionalBenefitRules
