@@ -1,0 +1,49 @@
+{
+  "source_revision": "9720136f4c4130c762b7d7c7970acb529b99632d",
+  "toolchain": "leanprover/lean4:v4.24.0",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) Ultra 9 285H",
+  "logical_cpus": 16,
+  "lake_build_type": "release (default)",
+  "binary_sha256": "24661b1f4acc1c8f39062c7afdcf7a602674469f6aa033b17b397a8fc4c44c01",
+  "fixture_sha256": {
+    "benefit-head": "9acb9fccf5ea4d9f61b5c1aa4875dde862bb594e40745258a9fb04c5d8f0bac7",
+    "benefit-head-change": "86ae6434210fd84ceeff6150b036101788a445129f2a1295afa0d241d5782b9d",
+    "iit2018-two-bands": "c0b1a7a80133bd0c4a82d448b599f970d808d13a7335f59961881d5b2ba7cb0e",
+    "iit2018-compact": "180c50c46b16870063bf8564c64bf796cb4aedbd5d7a31e7ba008221b7e604c4",
+    "care-date-compact": "57f37a0e1d6534c01af6ea663919cf25943284eb1b3bed3f7f6827b9aaacbda2"
+  },
+  "matrix": {
+    "benefit-head": [
+      "B0",
+      "B1",
+      "Bp",
+      "M"
+    ],
+    "benefit-head-change": [
+      "B0",
+      "B1",
+      "Bp",
+      "M"
+    ],
+    "iit2018-two-bands": [
+      "B0",
+      "B1",
+      "Bp",
+      "M"
+    ],
+    "iit2018-compact": [
+      "B0",
+      "B1"
+    ],
+    "care-date-compact": [
+      "B0",
+      "B1"
+    ]
+  },
+  "started_utc": "2026-12-11T16:30:29.962930+00:00",
+  "term_seconds": 58,
+  "kill_grace_seconds": 2,
+  "budget_seconds": 1800,
+  "repetitions": 1
+}

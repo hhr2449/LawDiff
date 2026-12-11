@@ -1,0 +1,70 @@
+ℹ [5/28] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+ℹ [7/28] Replayed LawDiff.Diff.Raw
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [8/28] Replayed LawDiff.Law.Compile
+info: LawDiff/Law/Compile.lean:71:0: 'LawDiff.Law.compileRules_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:72:0: 'LawDiff.Law.rulesDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:73:0: 'LawDiff.Law.rulesDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [9/28] Replayed LawDiff.Diff.Simplify
+info: LawDiff/Diff/Simplify.lean:389:0: 'LawDiff.Diff.simplifyExpr_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:390:0: 'LawDiff.Diff.simplifyGuard_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:391:0: 'LawDiff.Diff.guardUnsat_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:392:0: 'LawDiff.Diff.simplifyReport_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:393:0: 'LawDiff.Diff.simplifyReport_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:394:0: 'LawDiff.Diff.simplifyReport_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [10/28] Replayed LawDiff.Diff.Paired
+info: LawDiff/Diff/Paired.lean:168:0: 'LawDiff.Diff.pairedDiff_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:169:0: 'LawDiff.Diff.pairedDiff_holds_iff_raw' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:170:0: 'LawDiff.Diff.pairedDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:171:0: 'LawDiff.Diff.pairedDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:172:0: 'LawDiff.Diff.pairedDiff_simplified_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [11/28] Replayed LawDiff.Law.MaskedDiff
+warning: LawDiff/Law/MaskedDiff.lean:30:31: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [evalRules, applicable, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵miss]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LawDiff/Law/MaskedDiff.lean:51:70: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [topRules, List.foldl_cons, foldMax_below rs a.priority below, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵drop]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LawDiff/Law/MaskedDiff.lean:58:22: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [applicable, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵hit]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: LawDiff/Law/MaskedDiff.lean:203:0: 'LawDiff.Law.evalRules_head_inactive' depends on axioms: [propext]
+info: LawDiff/Law/MaskedDiff.lean:204:0: 'LawDiff.Law.evalRules_head_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:205:0: 'LawDiff.Law.restrictReport_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:206:0: 'LawDiff.Law.maskedRulesDiff_fallback' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:207:0: 'LawDiff.Law.maskedRulesDiff_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:208:0: 'LawDiff.Law.maskedRulesDiff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:209:0: 'LawDiff.Law.maskedRulesDiff_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:210:0: 'LawDiff.Law.maskedRulesDiff_paired_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:211:0: 'LawDiff.Law.maskedRulesDiff_simplified_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [12/28] Replayed LawDiff.Law.PriorityHeadCompile
+info: LawDiff/Law/PriorityHeadCompile.lean:86:0: 'LawDiff.Law.compilePriorityHead_of_strict' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:87:0: 'LawDiff.Law.compilePriorityHead_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:88:0: 'LawDiff.Law.compilePriorityHead_of_canMaskHead' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:89:0: 'LawDiff.Law.priorityHeadRulesDiff_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:90:0: 'LawDiff.Law.priorityHeadRulesDiff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:91:0: 'LawDiff.Law.priorityHeadRulesDiff_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:92:0: 'LawDiff.Law.priorityHeadRulesDiff_masked_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:93:0: 'LawDiff.Law.priorityHeadRulesDiff_simplified_masked_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [24/28] Built LawDiff.Evaluation.Input (779ms)
+✔ [25/28] Built scripts.Evaluate (555ms)
+✔ [26/28] Built LawDiff.Evaluation.Input:c.o (833ms)
+✔ [27/28] Built scripts.Evaluate:c.o (615ms)
+✔ [28/28] Built «lawdiff-eval»:exe (1.4s)
+Build completed successfully (28 jobs).
