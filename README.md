@@ -2,6 +2,8 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
+**阶段 8B 已核验。** 共同严格最高优先级头规则的一次消去保留完整报告内容。合成补贴的保护规则触发消去，2018 个税的同级税档回退到完整来源 B1。[机制与证明](LawDiff/Law/MaskedDiff.lean) · [案例绑定](LawDiff/Cases/MaskedRules.lean)
+
 **阶段 8A 已核验。** 普通成对遍历 B1 与 B0 在任意输入上保留相同的旧结果、新结果和可选差额。共同简化后的内容等价及两个案例绑定均已通过 Lean 核验。[遍历与证明](LawDiff/Diff/Paired.lean) · [案例绑定](LawDiff/Cases/Paired.lean) · [阶段表](STATUS.md)
 
 **阶段 7B1 已核验。** 2018 年第四季度工资薪金个税案例比较整分转换前的精确公式税额（百分之一分）。实际导出 81 条原始条目、63 条简化候选条目。阶段 7B2 的最终月税整分规则待补证。[精确公式报告](cases/real/china_iit_2018/report-exact.md) · [法源与税表](cases/real/china_iit_2018/sources.md) · [建模规格](cases/real/china_iit_2018/model_notes.md)

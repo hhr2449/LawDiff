@@ -55,3 +55,5 @@ ReportHolds(R,h) ≡ 存在 q ∈ R，使 ⟦q.condition⟧h 为真
 后续对删除、合并、改写及成对剪枝同时要求保持有效域上的集合等价和输出条目的内容正确性。证明未完成的简化保留原条目。条目非空需另给有效见证。可读文本与对应 Lean 定理必须引用同一个 Report 对象，渲染器的核验范围单独说明。
 
 阶段 8A 的 B1 采用更强的全域契约。固定同一对树，对任意 h、旧结果 o、新结果 v 和可选差额 d，要求 `ReportContent (pairedDiff old new) h o v d ↔ ReportContent (rawDiff old new) h o v d`。两份报告经同一个 `simplifyReport` 后也须满足该等价。可选差额同时保留金额差值及有无金额两种情况。案例的 Valid 仅在解释案件范围和独立规格时使用。[遍历与计数口径](DECISIONS.md)
+
+阶段 8B 在来源层固定同一对规则列表，分别通过 `rulesDiff`、`pairedRulesDiff` 和 `maskedRulesDiff` 生成报告。M 对两侧共同且在各自列表内严格最高优先级的头规则做一次消去。比较契约对所有输入保持完整的 `ReportContent`，并延续到三份报告的共同简化结果。任一列表为空或检查失败时，M 的原始列表等于来源层 B1 的原始列表。[条件、来源语义与计数](DECISIONS.md)

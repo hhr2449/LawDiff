@@ -129,6 +129,13 @@ private theorem raw_content (old new : DecisionTree n) (h : Env n) (o v : Outcom
     obtain ⟨qo, qv, qd⟩ := rawDiff_entry_correct old new q h hm hc
     exact ⟨q, hm, hc, qo.trans ho, qv.trans hv, qd.trans hd⟩
 
+/-- Public form of the raw report contract for callers comparing different compiled trees. -/
+theorem rawDiff_content_iff (old new : DecisionTree n) (h : Env n) (o v : Outcome)
+    (d : Option Int) : ReportContent (rawDiff old new) h o v d ↔
+      evalTree old h ≠ evalTree new h ∧ evalTree old h = o ∧ evalTree new h = v ∧
+      outcomeDelta (evalTree old h) (evalTree new h) = d :=
+  raw_content old new h o v d
+
 theorem pairedDiff_content (old new : DecisionTree n) (h : Env n) (o v : Outcome)
     (d : Option Int) : ReportContent (pairedDiff old new) h o v d ↔
       ReportContent (rawDiff old new) h o v d := by
