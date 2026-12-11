@@ -1,5 +1,7 @@
 # LawDiff 项目状态
 
+**阶段 8A 已核验**（2026-12-11）。普通成对遍历 B1 的完整内容等价、逐条正确性及两个案例绑定已通过 Lean 核验。阶段 8B 未开始。
+
 **阶段 7B1 已核验**（2026-12-11）。本阶段观察整分转换前的精确公式税额。阶段 7B2 的最终税额整分规则仍待补证。
 
 **阶段 6 已核验**（2026-12-11）。通用简化保持覆盖和完整条目内容。阶段 4 的 15 条报告已自动简化为 2 条，两条差额和非空见证均已核验。
@@ -16,11 +18,131 @@
 | 7A | 2018 年真实案例的法源与建模规格 | 法源与规则已整理，最终税额整分规则待补证，规格未冻结 |
 | 7B1 | 精确公式税额差分、语义证明与报告导出代码 | 已核验 |
 | 7B2 | 最终整分税额模型与完整报告 | 未开始，历史整分规则待补证 |
-| 8 | B1、主方法 M 与优化保持证明 | 未开始 |
+| 8A | 普通成对遍历 B1、内容等价与结构计数 | 已核验 |
+| 8B | 法律结构机制 M 的选择与保持证明 | 未开始 |
 | 9 | 2023 年案例与独立迁移案例 | 未开始 |
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 8A · 普通成对遍历（已核验）
+
+[通用实现](LawDiff/Diff/Paired.lean)提供 `pairedDiff` 和同时返回计数的 `pairedDiffWithStats`。相同子树剪枝，相同守卫同步，其余旧侧优先展开。终止度量是两侧剩余节点数之和。计数记录访问节点对、相同子树剪枝、实际同步分支和简化前生成条目。
+
+`pairedDiff_content` 对任意树和整数输入给出 B1 与 B0 的完整内容等价。`pairedDiff_exact` 及 `pairedDiff_entry_correct` 分别对应覆盖与每条成立记录的旧、新结果及完整 Option 差额。`pairedDiff_simplified_content` 对应共同简化后的内容等价。[案例模块](LawDiff/Cases/Paired.lean)给出补贴的 D、以分计的两侧金额与差额，以及个税的季度有效域、以百分之一分计的两侧精确税额与差额。案例树和已有报告沿用原定义。
+
+### 定向 Lean 核验
+
+在 `/home/hhr/LawDiff` 使用 `leanprover/lean4:v4.24.0` 两次执行同一命令。
+
+```sh
+/home/hhr/.elan/bin/lake build +LawDiff
+```
+
+| 执行 | 退出码 | 结果 |
+| --- | ---: | --- |
+| 首次构建 | 1 | `LawDiff/Diff/Paired.lean:113:12: unsolved goals`。共享守卫相等且两侧子树不完全相同时，守卫真、假两支都留下了关于合并报告的目标。 |
+| 定向重查 | 0 | `LawDiff.Diff.Paired`、`LawDiff.Cases.Paired` 和库入口构建成功，首次成功后停止。 |
+
+仅修正 [`visit_content` 的共同守卫分支](LawDiff/Diff/Paired.lean#L113)：先对该守卫在输入上的真值分支，再用 `branch_content` 将列表连接的内容见证拆为两个子报告的见证，应用对应的归纳假设。遍历、计数、定理陈述及案例模型均沿用上一轮定义。
+
+成功构建打印 5 个通用定理及两个案例各 6 个定理的公理依赖。原始 B1 的完整内容等价、覆盖等价、差异覆盖精确性和逐条结果正确性依赖 `propext`、`Quot.sound`；两种报告共同简化后的内容等价还依赖 `Classical.choice`。本轮同步 README 和项目状态，未执行报告导出、结构计数、测试、基准或实验。阶段 7B2 的历史整分依据待补证，阶段 8B 未开始。
+
+<details>
+<summary>定向重查的完整原始输出</summary>
+
+```text
+ℹ [4/18] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+ℹ [6/18] Replayed LawDiff.Diff.Raw
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [7/18] Replayed LawDiff.Cases.TransitionalBenefit
+info: LawDiff/Cases/TransitionalBenefit.lean:138:0: 'LawDiff.Cases.TransitionalBenefit.oldTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:139:0: 'LawDiff.Cases.TransitionalBenefit.newTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:140:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:141:0: 'LawDiff.Cases.TransitionalBenefit.caseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:142:0: 'LawDiff.Cases.TransitionalBenefit.report_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:143:0: 'LawDiff.Cases.TransitionalBenefit.region1_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:144:0: 'LawDiff.Cases.TransitionalBenefit.region2_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:145:0: 'LawDiff.Cases.TransitionalBenefit.unchanged_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefit.lean:146:0: 'LawDiff.Cases.TransitionalBenefit.region1_witness' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefit.lean:147:0: 'LawDiff.Cases.TransitionalBenefit.region2_witness' depends on axioms: [propext]
+ℹ [9/18] Replayed LawDiff.Law.Compile
+info: LawDiff/Law/Compile.lean:71:0: 'LawDiff.Law.compileRules_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:72:0: 'LawDiff.Law.rulesDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:73:0: 'LawDiff.Law.rulesDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [10/18] Replayed LawDiff.Cases.TransitionalBenefitRules
+info: LawDiff/Cases/TransitionalBenefitRules.lean:102:0: 'LawDiff.Cases.TransitionalBenefitRules.oldRules_eq_tree' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:103:0: 'LawDiff.Cases.TransitionalBenefitRules.newRules_eq_tree' depends on axioms: [propext]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:104:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_iff_caseReport' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:105:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitRules.lean:106:0: 'LawDiff.Cases.TransitionalBenefitRules.ruleCaseReport_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [11/18] Replayed LawDiff.Diff.Simplify
+info: LawDiff/Diff/Simplify.lean:389:0: 'LawDiff.Diff.simplifyExpr_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:390:0: 'LawDiff.Diff.simplifyGuard_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:391:0: 'LawDiff.Diff.guardUnsat_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:392:0: 'LawDiff.Diff.simplifyReport_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:393:0: 'LawDiff.Diff.simplifyReport_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:394:0: 'LawDiff.Diff.simplifyReport_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [12/18] Replayed LawDiff.Cases.TransitionalBenefitSimplified
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:36:0: 'LawDiff.Cases.TransitionalBenefit.simplified_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:37:0: 'LawDiff.Cases.TransitionalBenefit.simplified_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:38:0: 'LawDiff.Cases.TransitionalBenefit.simplified_deltas' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/TransitionalBenefitSimplified.lean:39:0: 'LawDiff.Cases.TransitionalBenefit.simplified_witnesses' depends on axioms: [propext, Quot.sound]
+ℹ [15/18] Replayed LawDiff.Cases.ChinaIIT2018Exact
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:271:0: 'LawDiff.Cases.ChinaIIT2018Exact.oldRules_eq_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:272:0: 'LawDiff.Cases.ChinaIIT2018Exact.newRules_eq_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:273:0: 'LawDiff.Cases.ChinaIIT2018Exact.oldTree_eval' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:274:0: 'LawDiff.Cases.ChinaIIT2018Exact.newTree_eval' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:275:0: 'LawDiff.Cases.ChinaIIT2018Exact.formula_amounts' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:276:0: 'LawDiff.Cases.ChinaIIT2018Exact.rawReport_iff_rulesDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:277:0: 'LawDiff.Cases.ChinaIIT2018Exact.rawReport_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:278:0: 'LawDiff.Cases.ChinaIIT2018Exact.rawReport_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:279:0: 'LawDiff.Cases.ChinaIIT2018Exact.simplifiedReport_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:280:0: 'LawDiff.Cases.ChinaIIT2018Exact.simplifiedReport_entry_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:281:0: 'LawDiff.Cases.ChinaIIT2018Exact.precision_350017' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaIIT2018Exact.lean:282:0: 'LawDiff.Cases.ChinaIIT2018Exact.commonConversion_ne' does not depend on any axioms
+ℹ [16/18] Built LawDiff.Diff.Paired (924ms)
+info: LawDiff/Diff/Paired.lean:161:0: 'LawDiff.Diff.pairedDiff_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:162:0: 'LawDiff.Diff.pairedDiff_holds_iff_raw' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:163:0: 'LawDiff.Diff.pairedDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:164:0: 'LawDiff.Diff.pairedDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:165:0: 'LawDiff.Diff.pairedDiff_simplified_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [17/18] Built LawDiff.Cases.Paired (608ms)
+info: LawDiff/Cases/Paired.lean:46:0: 'LawDiff.Cases.TransitionalBenefit.pairedReport_iff_B0' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/Paired.lean:47:0: 'LawDiff.Cases.TransitionalBenefit.pairedReport_iff_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/Paired.lean:48:0: 'LawDiff.Cases.TransitionalBenefit.pairedReport_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/Paired.lean:49:0: 'LawDiff.Cases.TransitionalBenefit.simplifiedPairedReport_iff_D' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/Paired.lean:50:0: 'LawDiff.Cases.TransitionalBenefit.simplifiedPairedReport_amounts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/Paired.lean:51:0: 'LawDiff.Cases.TransitionalBenefit.simplifiedPairedReport_content' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/Paired.lean:86:0: 'LawDiff.Cases.ChinaIIT2018Exact.pairedReport_iff_B0' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/Paired.lean:87:0: 'LawDiff.Cases.ChinaIIT2018Exact.pairedReport_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/Paired.lean:88:0: 'LawDiff.Cases.ChinaIIT2018Exact.pairedReport_amounts' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/Paired.lean:89:0: 'LawDiff.Cases.ChinaIIT2018Exact.simplifiedPairedReport_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/Paired.lean:90:0: 'LawDiff.Cases.ChinaIIT2018Exact.simplifiedPairedReport_amounts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/Paired.lean:91:0: 'LawDiff.Cases.ChinaIIT2018Exact.simplifiedPairedReport_content' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+✔ [18/18] Built LawDiff (187ms)
+Build completed successfully (18 jobs).
+```
+
+</details>
 
 ## 阶段 7B1 · 精确公式税额差分（已核验）
 

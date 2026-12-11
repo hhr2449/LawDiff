@@ -41,5 +41,6 @@ inductive Outcome where
 inductive DecisionTree (n : Nat) where
   | ret (leaf : SymbolicOutcome n)
   | ite (condition : Guard n) (onTrue onFalse : DecisionTree n)
+  deriving DecidableEq
 
 end LawDiff.Core

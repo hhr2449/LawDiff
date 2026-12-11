@@ -18,11 +18,11 @@ theorem leafDifferent_correct (oldLeaf newLeaf : SymbolicOutcome n) (h : Env n) 
       evalLeaf oldLeaf h ≠ evalLeaf newLeaf h := by
   cases oldLeaf <;> cases newLeaf <;> simp [leafDifferent, evalGuard, evalLeaf]
 
-private def leafDelta : SymbolicOutcome n → SymbolicOutcome n → Option (Expr n)
+def leafDelta : SymbolicOutcome n → SymbolicOutcome n → Option (Expr n)
   | .value oldExpr, .value newExpr => some (Expr.sub newExpr oldExpr)
   | _, _ => none
 
-private theorem leafDelta_correct (oldLeaf newLeaf : SymbolicOutcome n) (h : Env n) :
+theorem leafDelta_correct (oldLeaf newLeaf : SymbolicOutcome n) (h : Env n) :
     (leafDelta oldLeaf newLeaf).map (fun e => evalExpr e h) =
       outcomeDelta (evalLeaf oldLeaf h) (evalLeaf newLeaf h) := by
   cases oldLeaf <;> cases newLeaf <;> rfl

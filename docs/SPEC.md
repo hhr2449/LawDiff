@@ -53,3 +53,5 @@ ReportHolds(R,h) ≡ 存在 q ∈ R，使 ⟦q.condition⟧h 为真
 2. **区域内结果与差额。** 对所有 q ∈ R 和所有满足 Valid(h) 且 ⟦q.condition⟧h 的 h，求 q.oldOutcome、q.newOutcome 两个叶值应分别得到 O(T旧,h)、O(T新,h)。若分别为 Value(u)、Value(v)，则 q.delta 有值且求得 v − u。若任一侧为非金额状态，则条目没有数值差额。仅证明集合等价仍允许报告把正确区域的差额写错。
 
 后续对删除、合并、改写及成对剪枝同时要求保持有效域上的集合等价和输出条目的内容正确性。证明未完成的简化保留原条目。条目非空需另给有效见证。可读文本与对应 Lean 定理必须引用同一个 Report 对象，渲染器的核验范围单独说明。
+
+阶段 8A 的 B1 采用更强的全域契约。固定同一对树，对任意 h、旧结果 o、新结果 v 和可选差额 d，要求 `ReportContent (pairedDiff old new) h o v d ↔ ReportContent (rawDiff old new) h o v d`。两份报告经同一个 `simplifyReport` 后也须满足该等价。可选差额同时保留金额差值及有无金额两种情况。案例的 Valid 仅在解释案件范围和独立规格时使用。[遍历与计数口径](DECISIONS.md)

@@ -364,7 +364,7 @@ theorem simplifyReport_content (r : Report n) (h : Env n) (o v : Outcome) (d : O
       grind
   simpa [simplifyReport, ReportContent] using fold r []
 
-private theorem holds_iff_content (r : Report n) (h : Env n) :
+theorem holds_iff_content (r : Report n) (h : Env n) :
     ReportHolds r h ↔ ∃ o v d, ReportContent r h o v d := by
   constructor
   · rintro ⟨q, hq, active⟩
