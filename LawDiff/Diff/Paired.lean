@@ -63,6 +63,58 @@ def pairedDiffWithStats (old new : DecisionTree n) : PairedResult n := visit .to
 
 def pairedDiff (old new : DecisionTree n) : Report n := (pairedDiffWithStats old new).report
 
+private theorem branch_stats_congr (shared : Bool) {a b c d : PairedResult n}
+    (hy : a.stats = c.stats) (hn : b.stats = d.stats) :
+    (branch shared a b).stats = (branch shared c d).stats := by
+  simp only [branch, hy, hn]
+
+/-- The path is written into emitted conditions. No traversal decision reads it. -/
+private theorem visit_stats_path (old new : DecisionTree n) (p q : Guard n) :
+    (visit p old new).stats = (visit q old new).stats := by
+  induction old generalizing new p q with
+  | ret a =>
+    induction new generalizing p q with
+    | ret b => by_cases eq : a = b <;> simp [visit, eq, emit]
+    | ite k c d hc hd =>
+      simp only [visit]
+      exact branch_stats_congr false (hc _ _) (hd _ _)
+  | ite g a b ha hb =>
+    cases new with
+    | ret c =>
+      simp only [visit]
+      exact branch_stats_congr false (ha _ _ _) (hb _ _ _)
+    | ite k c d =>
+      by_cases guards : g = k
+      · subst k
+        by_cases children : a = c ∧ b = d
+        · simp [visit, children]
+        · simp only [visit, if_true, children, if_false]
+          exact branch_stats_congr true (ha _ _ _) (hb _ _ _)
+      · simp only [visit, guards, if_false]
+        exact branch_stats_congr false (ha _ _ _) (hb _ _ _)
+
+theorem pairedDiff_self_visits (t : DecisionTree n) :
+    (pairedDiffWithStats t t).stats.visitedPairs = 1 := by
+  cases t <;> simp [pairedDiffWithStats, visit, pruned]
+
+/-- Identical tails prune at the root. Otherwise the common root and its
+    equal true leaves account for exactly two additional node pairs. -/
+theorem pairedDiff_common_head_visits (g : Guard n) (leaf : SymbolicOutcome n)
+    (old new : DecisionTree n) :
+    (pairedDiffWithStats (.ite g (.ret leaf) old) (.ite g (.ret leaf) new)).stats.visitedPairs =
+      (pairedDiffWithStats old new).stats.visitedPairs + (if old = new then 0 else 2) := by
+  by_cases same : old = new
+  · subst new
+    simp [pairedDiff_self_visits]
+  · have path := congrArg PairStats.visitedPairs
+        (visit_stats_path old new (.and .top (.not g)) .top)
+    simp only [pairedDiffWithStats, visit, true_and, same, if_false, if_true,
+      branch, pruned] at *
+    omega
+
+#print axioms pairedDiff_self_visits
+#print axioms pairedDiff_common_head_visits
+
 private theorem branch_content (shared : Bool) (yes no : PairedResult n) (h : Env n)
     (o v : Outcome) (d : Option Int) :
     ReportContent (branch shared yes no).report h o v d ↔

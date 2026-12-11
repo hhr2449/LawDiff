@@ -48,6 +48,19 @@ theorem compilePriorityHead_of_canMaskHead (a b : Rule n) (rs ss : List (Rule n)
   refine ⟨compilePriorityHead_of_strict a rs oldBelow, ?_⟩
   rw [compilePriorityHead_of_strict b ss newBelow, guards, leaves]
 
+/-- Node-pair visits only. Tree equality is the traversal's syntactic equality. -/
+theorem priorityHead_visits_of_canMaskHead (a b : Rule n) (rs ss : List (Rule n))
+    (pass : canMaskHead (a :: rs) (b :: ss) = true) :
+    (pairedDiffWithStats (compilePriorityHead (a :: rs))
+      (compilePriorityHead (b :: ss))).stats.visitedPairs =
+      (maskedRulesDiffWithStats (a :: rs) (b :: ss)).pairStats.visitedPairs +
+        (if compileRules rs = compileRules ss then 0 else 2) := by
+  obtain ⟨oldHead, newHead⟩ := compilePriorityHead_of_canMaskHead a b rs ss pass
+  rw [oldHead, newHead, maskedRulesDiff_eliminated_stats a b rs ss pass]
+  exact pairedDiff_common_head_visits _ _ _ _
+
+#print axioms priorityHead_visits_of_canMaskHead
+
 /-- Bp uses the existing B1 traversal after independently compiling each rule list. -/
 def priorityHeadRulesDiff (old new : List (Rule n)) : Report n :=
   pairedDiff (compilePriorityHead old) (compilePriorityHead new)

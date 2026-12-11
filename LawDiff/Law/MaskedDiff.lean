@@ -133,6 +133,14 @@ theorem maskedRulesDiff_eliminated (a b : Rule n) (rs ss : List (Rule n))
     maskedRulesDiff (a :: rs) (b :: ss) = restrictReport (.not a.condition) (pairedRulesDiff rs ss) := by
   simp only [maskedRulesDiff, maskedRulesDiffWithStats, withMaskInputs, pass, if_true] <;> rfl
 
+theorem maskedRulesDiff_eliminated_stats (a b : Rule n) (rs ss : List (Rule n))
+    (pass : canMaskHead (a :: rs) (b :: ss) = true) :
+    (maskedRulesDiffWithStats (a :: rs) (b :: ss)).pairStats =
+      (pairedDiffWithStats (compileRules rs) (compileRules ss)).stats := by
+  simp only [maskedRulesDiffWithStats, withMaskInputs, pass, if_true, runPaired]
+
+#print axioms maskedRulesDiff_eliminated_stats
+
 theorem pairedRulesDiff_content (old new : List (Rule n)) (h : Env n) (o v : Outcome) (d : Option Int) :
     ReportContent (pairedRulesDiff old new) h o v d ↔ ReportContent (rulesDiff old new) h o v d :=
   pairedDiff_content (compileRules old) (compileRules new) h o v d

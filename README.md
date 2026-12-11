@@ -2,9 +2,11 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
-**2023 年生效日期错误审计已核验。** 人工把提高标准推迟到 9 月后，实际报告恰好命中少扣且错误税基为正的案件。98,000 元工资见证的精确年度税额由错误的 1,130 元修正为 1,050 元。首批 16 个配置全部完成。共同保护头上，M 比独立编译基线 Bp 少访问 2 对节点，简化后同为 2 条。[审计说明](cases/real/china_deduction_2023/date_audit.md) · [评测方案](docs/EVALUATION_PLAN.md) · [实测结果](results/2026-12-12-first-batch/README.md)
+**2023 年生效日期错误审计已核验。** 人工把提高标准推迟到 9 月后，实际报告恰好命中少扣且错误税基为正的案件。98,000 元工资见证的精确年度税额由错误的 1,130 元修正为 1,050 元。[审计说明](cases/real/china_deduction_2023/date_audit.md)
 
-**阶段 9C1 任务规格已完成。** 独立迁移案例选定法国成人残疾津贴（AAH）的 OpenFisca-France #2218 修订。审计聚焦 2023 年 10 月既有受益人的基础月额保底。模型与报告留待 9C2。[审计任务](cases/real/fr_aah_2023_transition/audit_task.md) · [法源与版本](cases/real/fr_aah_2023_transition/sources.md)
+**M 与 Bp 的节点对访问关系已核验。** M 表头检查通过时，若两棵编译尾树结构相同，两者各访问一次；否则 Bp 恰好多访问两对节点。首批实测的 211 对 209 是后一种情形。[通用定理](LawDiff/Law/PriorityHeadCompile.lean) · [评价方案](docs/EVALUATION_PLAN.md) · [首批 16 项原始记录](results/2026-12-12-first-batch/README.md)
+
+**法国 AAH 首月改版审计已核验。** 同一组 2023 年 10 月事实分别进入软件版本报告和夫妻口径底线报告。既有受益人跌破底线，恰在保留标志为假且个人额低于夫妻额时发生。一个有效接口见证中，两版软件均给零，底线报告给出 −971.37 欧元。家庭资源的联合可实现性与两版 Python 数值对照待取证。[审计结论与见证](cases/real/fr_aah_2023_transition/audit_notes.md) · [法源与版本](cases/real/fr_aah_2023_transition/sources.md)
 
 **阶段 9B1 已核验。** 2023 年照护案例从同一家庭的年度事实计算旧、新精确税额。主报告取紧凑树 B1 的简化结果，税额及新减旧差额均以百分之一分计。[案例源码](LawDiff/Cases/ChinaDeduction2023Exact.lean) · [核验状态](STATUS.md)
 

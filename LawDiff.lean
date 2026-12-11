@@ -8,3 +8,4 @@ import LawDiff.Cases.ChinaDeduction2023Exact
 import LawDiff.Law.PriorityHeadCompile
 import LawDiff.Cases.ChinaDeduction2023Audit
 import LawDiff.Cases.ChinaDeduction2023DateAudit
+import LawDiff.Cases.FrAAH2023Transition

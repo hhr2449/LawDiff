@@ -1,8 +1,36 @@
 # LawDiff 项目状态
 
+## 法国 AAH 首月改版审计与 M/Bp 访问定理 · 已核验（2026-12-12）
+
+起始 `main` 与 `origin/main` 同在 `e1975efd12042bccca57fbcad986dfaa528af777`。起始跟踪文件无修改，未跟踪项为 `.lake/` 及两份既有计划的 `:Zone.Identifier` 下载标记。
+
+- **M/Bp。** 对任意两份通过 `canMaskHead` 的来源表，`priorityHead_visits_of_canMaskHead` 证明 Bp 节点对访问数等于 M 的访问数加上 0（编译尾树结构相同）或 2（不同）。配对遍历、Bp、M 及计数定义沿用原实现。首批 211 对 209 满足第二种情况。[结构计数证明](LawDiff/Law/PriorityHeadCompile.lean) · [首批 16 项原始数据](results/2026-12-12-first-batch/README.md)
+- **AAH。** 已核对两个固定软件快照与首月过渡法源。新案例把版本差异、独立夫妻底线和底线报告中的负差额分别绑定到实际树。保护损失精确等于 `S=1 ∧ F=0 ∧ I<C`。有效接口见证的两个软件金额均为零，底线报告给出 −971.37 欧元。[审计说明与待取证事项](cases/real/fr_aah_2023_transition/audit_notes.md) · [模型和主定理](LawDiff/Cases/FrAAH2023Transition.lean)
+
+使用仓库固定的 Lean 4.24.0，在 `/home/hhr/LawDiff` 执行同一定向命令：
+
+```sh
+/home/hhr/.elan/bin/lake build +LawDiff.Law.PriorityHeadCompile +LawDiff.Cases.FrAAH2023Transition
+```
+
+| 尝试 | 退出码 | 原始诊断或完成行及处理 |
+| --- | --- | --- |
+| 首次 | 1 | `LawDiff/Cases/FrAAH2023Transition.lean:166:27: unsolved goals`。余下目标为 `⊢ couple k h ≤ max (couple k h) (individual k h)`。在 `protected_floor` 展开规范分支后用 `omega` 证明；同时移除本轮共同头引理中未使用的一个 `simp` 参数。 |
+| 同目标重查 | 0 | `Build completed successfully (13 jobs).` 保留了 `MaskedDiff.lean` 原有三处 `List.filter_cons` 未使用提示。首次成功即停止。[完整原始输出及所有公理查询](cases/real/fr_aah_2023_transition/audit.build.log) |
+
+本轮新增公开查询的实际依赖如下：
+
+| Lean 公理集合 | 定理 |
+| --- | --- |
+| `[propext]` | `flag_matches_law`、`interface_amounts` |
+| `[propext, Quot.sound]` | `pairedDiff_self_visits`、`pairedDiff_common_head_visits`、`maskedRulesDiff_eliminated_stats`、`priorityHead_visits_of_canMaskHead`；`coupleTree_eval`、`individualTree_eval`、`v0Tree_eval`、`v1Tree_eval`、`version_content`、`protected_floor` |
+| `[propext, Classical.choice, Quot.sound]` | `simplified_version_content`、`versionReport_exact`、`versionReport_entry_correct`、`floorReport_exact`、`floorReport_entry_correct`、`loss_iff_below_floor`、`loss_iff_flags`、`flag_impact_iff`、`interface_reports` |
+
+对照所用上游代码、参数、issue、PR 和法令均只读。家庭资源联合可实现性、两版浮点数值表现及独立评阅待取证。本轮未运行 OpenFisca、完整测试或基准。
+
 ## 阶段 10 与 11A · 首批固定评价完成（2026-12-12）
 
-原生入口与输入构造固定于 `9720136f4c4130c762b7d7c7970acb529b99632d`。对三组来源输入分别运行 B0、B1、Bp、M，对两组紧凑树运行 B0/B1。16 个独立进程各运行一次，全部退出 0。共同保护表头上，B1、Bp、M 访问量分别为 337、211、209；改变新版头结果后，Bp 为 211、M 回退为 337。同级税档中三者均为 49。2023 日期错误的紧凑 B0/B1 初始候选分别为 10,769/1,386，简化后均为 602。只对已测输入陈述结构增量。阶段 11B 未开始。[定向构建、记录器修复、各项成本及完整结果](results/2026-12-12-first-batch/README.md)
+原生入口与输入构造固定于 `9720136f4c4130c762b7d7c7970acb529b99632d`。对三组来源输入分别运行 B0、B1、Bp、M，对两组紧凑树运行 B0/B1。16 个独立进程各运行一次，全部退出 0。共同保护表头上，B1、Bp、M 访问量分别为 337、211、209；改变新版头结果后，Bp 为 211、M 回退为 337。同级税档中三者均为 49。2023 日期错误的紧凑 B0/B1 初始候选分别为 10,769/1,386，简化后均为 602。本段记录首批实测值；成功分支的通用关系见本页首节。阶段 11B 未开始。[定向构建、记录器修复、各项成本及完整结果](results/2026-12-12-first-batch/README.md)
 
 ## 投稿研究补充：2023 生效日期错误审计
 
@@ -99,7 +127,7 @@ info: LawDiff/Law/PriorityHeadCompile.lean:89:0: 'LawDiff.Law.priorityHeadRulesD
 Build completed successfully (12 jobs).
 ```
 
-**阶段 9C1 任务规格已完成**（2026-12-11）。选定 OpenFisca-France #2218 的法国 AAH 过渡保护审计。阶段 9C2 未开始。
+**阶段 9C1 任务规格已完成**（2026-12-11）。选定 OpenFisca-France #2218 的法国 AAH 过渡保护审计。9C2 的后续核验见本页首节。
 
 **阶段 9B1 已核验**。2023 年照护扣除的精确年度税额模型、紧凑 B0/B1 报告及主报告正确性证明已通过 Lean 4.24.0 定向检查。
 
@@ -131,7 +159,7 @@ Build completed successfully (12 jobs).
 | 9B1 | 2023 年照护扣除的精确年度税额与差分报告 | 已核验 |
 | 9 后续 | 2023 年度最终整分税额 | 年度整分依据待补证 |
 | 9C1 | 法国 AAH 独立改版审计选题与任务规格 | 文档已完成 |
-| 9C2 | 法国 AAH 首月模型、差分报告与保护结论 | 未开始 |
+| 9C2 | 法国 AAH 首月模型、两份报告与保护结论 | 精确转写已核验。家庭取证、固定快照数值对照及独立评阅待开展 |
 | 10 | 固定评价方案和记录入口 | 首批方案与原生记录入口已完成 |
 | 11A | 执行已固定的评价 | 首批 16 个配置全部完成 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
@@ -140,7 +168,7 @@ Build completed successfully (12 jobs).
 
 已登记法国 AAH 2023 年 10 月过渡法源、OpenFisca-France 的两个不可变提交、上游 issue、PR 与测试期望。固定主问题为切换月既有受益人的同月旧法保底。后续以同一组五字段分别审查软件改版与法律底线。2023 年照护案例的文档已统一表述为五段实现等于月份区间交集长度。[版本与法源](cases/real/fr_aah_2023_transition/sources.md) · [审计规格与待取证事项](cases/real/fr_aah_2023_transition/audit_task.md)
 
-本阶段只检索、阅读和编辑文档。9C2 的转写、证明、跨语言核对及实际使用者评阅均待开展。
+9C1 只检索、阅读和编辑文档。9C2 后续已完成转写与证明，跨语言数值核对及实际使用者评阅待开展。
 
 ## 阶段 9B1 · 精确年度税额与差分报告（已核验）
 
