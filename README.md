@@ -2,6 +2,10 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
+**阶段 9B1 已核验。** 2023 年照护案例从同一家庭的年度事实计算旧、新精确税额。主报告取紧凑树 B1 的简化结果，税额及新减旧差额均以百分之一分计。[案例源码](LawDiff/Cases/ChinaDeduction2023Exact.lean) · [核验状态](STATUS.md)
+
+**阶段 9A 文档已完成。** 2023 年婴幼儿照护案例固定父母分配选择，比较同一人的年度综合所得税额。资格、期间和精确公式已有依据，最终整分方法待补证。[法源](cases/real/china_deduction_2023/sources.md) · [建模规格](cases/real/china_deduction_2023/model_notes.md)
+
 **阶段 8B 已核验。** 共同严格最高优先级头规则的一次消去保留完整报告内容。合成补贴的保护规则触发消去，2018 个税的同级税档回退到完整来源 B1。[机制与证明](LawDiff/Law/MaskedDiff.lean) · [案例绑定](LawDiff/Cases/MaskedRules.lean)
 
 **阶段 8A 已核验。** 普通成对遍历 B1 与 B0 在任意输入上保留相同的旧结果、新结果和可选差额。共同简化后的内容等价及两个案例绑定均已通过 Lean 核验。[遍历与证明](LawDiff/Diff/Paired.lean) · [案例绑定](LawDiff/Cases/Paired.lean) · [阶段表](STATUS.md)

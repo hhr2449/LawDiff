@@ -1,5 +1,9 @@
 # LawDiff 项目状态
 
+**阶段 9B1 已核验**。2023 年照护扣除的精确年度税额模型、紧凑 B0/B1 报告及主报告正确性证明已通过 Lean 4.24.0 定向检查。
+
+**阶段 9A 文档已完成**（2026-12-11）。2023 年三岁以下婴幼儿照护扣除的年度规格已整理，最终税额的整分规则待补证。
+
 **阶段 8B 已核验**（2026-12-11）。来源层共同严格最高优先级头规则的单次消去已通过定向 Lean 核验，覆盖完整报告内容、合成补贴的保护规则与同级个税规则的回退。
 
 **阶段 8A 已核验**（2026-12-11）。普通成对遍历 B1 的完整内容等价、逐条正确性及两个案例绑定已通过 Lean 核验。
@@ -22,10 +26,66 @@
 | 7B2 | 最终整分税额模型与完整报告 | 未开始，历史整分规则待补证 |
 | 8A | 普通成对遍历 B1、内容等价与结构计数 | 已核验 |
 | 8B | 共同严格最高优先级头规则的单次消去及保持证明 | 已核验 |
-| 9 | 2023 年案例与独立迁移案例 | 未开始 |
+| 9A | 2023 年照护扣除的法源与建模规格 | 文档已完成，最终整分依据待补证 |
+| 9B1 | 2023 年照护扣除的精确年度税额与差分报告 | 已核验 |
+| 9 后续 | 2023 年度最终整分税额 | 年度整分依据待补证 |
+| 9 后续 | 独立迁移案例 | 未开始 |
 | 10 | 固定评价方案和记录入口 | 未开始 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
+
+## 阶段 9B1 · 精确年度税额与差分报告（已核验）
+
+- 已接入库入口和[案例模块](LawDiff/Cases/ChinaDeduction2023Exact.lean)。`Valid` 与家庭外部契约沿用 9A。收入和共同扣除以分计，输出是年度公式税额及新减旧差额，单位为百分之一分。
+- `monthsByBirth_correct`、`eligibleMonths_bounds` 和 `deductionTree_eval` 连接月份交集、分段和份额。两个版本各用自己的年度扣除选税档。`oldRules_eq_tree`、`newRules_eq_tree`、`compiled_eq_compact` 连接来源规则和两种树。`sourceMask_fallback` 记录同级规则的 M 回退。
+- 主报告为 `mainReport := simplifyReport pairedReport`。`mainReport_exact` 与 `mainReport_entry_correct` 陈述有效域内的命中和逐条完整金额语义。`simplifiedReports_content`、`mainReport_source_content` 连接简化 B0 与来源差分。`precisionFacts_result` 将百分之一分的精度例绑定到实际五字段输入及两棵树。
+- 定向核验使用 `leanprover/lean4:v4.24.0`，在仓库根目录执行 `/home/hhr/.elan/bin/lake build +LawDiff` 一次，退出码为 `0`。案例模块与库入口均构建成功，无需修正源码。依赖模块 `MaskedDiff.lean` 重放了三条关于 `List.filter_cons` 的既有未使用参数提示（第 30、51、58 行）。
+- 下方保留本案例的 23 条公理依赖输出和构建结束行。报告导出及规模统计未执行。2023 年度最终整分依据仍待补证。[建模记录](cases/real/china_deduction_2023/model_notes.md)
+
+```text
+ℹ [20/21] Built LawDiff.Cases.ChinaDeduction2023Exact (5.1s)
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:391:0: 'LawDiff.Cases.ChinaDeduction2023Exact.monthsByBirth_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:392:0: 'LawDiff.Cases.ChinaDeduction2023Exact.eligibleMonths_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:393:0: 'LawDiff.Cases.ChinaDeduction2023Exact.deductionTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:394:0: 'LawDiff.Cases.ChinaDeduction2023Exact.deduction_doubles' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:395:0: 'LawDiff.Cases.ChinaDeduction2023Exact.deduction_zero' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:396:0: 'LawDiff.Cases.ChinaDeduction2023Exact.oldRules_eq_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:397:0: 'LawDiff.Cases.ChinaDeduction2023Exact.newRules_eq_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:398:0: 'LawDiff.Cases.ChinaDeduction2023Exact.source_formula_amounts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:399:0: 'LawDiff.Cases.ChinaDeduction2023Exact.tax_without_care_deduction' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:400:0: 'LawDiff.Cases.ChinaDeduction2023Exact.compiled_eq_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:401:0: 'LawDiff.Cases.ChinaDeduction2023Exact.oldTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:402:0: 'LawDiff.Cases.ChinaDeduction2023Exact.newTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:403:0: 'LawDiff.Cases.ChinaDeduction2023Exact.sourceMask_fallback' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:404:0: 'LawDiff.Cases.ChinaDeduction2023Exact.pairedReport_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:405:0: 'LawDiff.Cases.ChinaDeduction2023Exact.simplifiedReports_content' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:406:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_source_content' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:407:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_source_holds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:408:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:409:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_entry_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:410:0: 'LawDiff.Cases.ChinaDeduction2023Exact.april2020_months' does not depend on any axioms
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:411:0: 'LawDiff.Cases.ChinaDeduction2023Exact.april2020_half' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:412:0: 'LawDiff.Cases.ChinaDeduction2023Exact.precision_17' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:413:0: 'LawDiff.Cases.ChinaDeduction2023Exact.precisionFacts_result' depends on axioms: [propext, Quot.sound]
+✔ [21/21] Built LawDiff (293ms)
+Build completed successfully (21 jobs).
+```
+
+## 阶段 9A · 2023 年照护扣除法源与规格（文档已完成）
+
+[法源登记](cases/real/china_deduction_2023/sources.md)核对了照护扣除从设立到调整的文本、合格月份、父母分配、2023 年度汇算公告及其年度税表、申报表。[建模规格](cases/real/china_deduction_2023/model_notes.md)固定一名居民父母的年度观察量、五个输入、规则映射、证明义务和人工核对情形。
+
+现有语言可以实现资格月份、定额分配、年度税基及精确公式税额。最终整分税额仍缺第 35 行不足一分时转换环节、方向与恰半分处理的依据。历史月份和年度分配目前均有来源。只完成官方资料检索、仓库阅读和文档编辑。Lean 实现、构建、测试、导出、计数、性能实验均未执行。独立迁移案例尚未开始。
 
 ## 阶段 8B · 来源规则表头剪枝（已核验）
 
