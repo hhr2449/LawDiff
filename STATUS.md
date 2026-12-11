@@ -1,5 +1,30 @@
 # LawDiff 项目状态
 
+## 投稿研究补充：2023 影响摘要
+
+**已核验。** [审计模块](LawDiff/Cases/ChinaDeduction2023Audit.lean) 复用已核验的 9B1 模型。`newExact_le_oldExact` 陈述有效输入下精确税额不增。`mainReport_impact_iff` 将实际主报告的命中条件刻画为旧制照护扣除和未截断旧税基均为正。`crossBandFacts_result` 将 98,000 元工资、父母各半的跨档见证绑定到两棵树及实际报告，精确税额从 1,130 元减至 1,050 元。[输入、人工摘要与证明边界](cases/real/china_deduction_2023/audit_notes.md)
+
+开始时 `main` 的 HEAD 为 `3e3a9a925e604977a97fa2338832327fdba979c5`。已有未提交修改涉及 `LegalDiff_Implementation_Tasks.md`、`README.md`、`STATUS.md`、2023 年照护案例的 `model_notes.md`、`docs/DECISIONS.md`。已有未跟踪项包括 `cases/real/fr_aah_2023_transition/{audit_task,sources}.md`、`.lake/`、`LawDiff_Contribution_Brief_2026-12-11.md`、`LawDiff_Next_Work_2026-12-11.md` 和两份 `:Zone.Identifier` 文件。
+
+工具链 `leanprover/lean4:v4.24.0`，定向命令 `/home/hhr/.elan/bin/lake build +LawDiff.Cases.ChinaDeduction2023Audit`。首次退出码为 `1`：`annualTax_strict_of_pos` 分税档比较两项任意税基时达到默认的 200,000 心跳上限，依赖该定理的声明随之报错。仅对这一条定理设置 `set_option maxHeartbeats 1000000 in`，用同一命令重查，退出码为 `0`。以下为目标模块的成功输出。
+
+```text
+ℹ [13/13] Built LawDiff.Cases.ChinaDeduction2023Audit (18s)
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:124:0: 'LawDiff.Cases.ChinaDeduction2023Audit.oldDeductionFen_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:125:0: 'LawDiff.Cases.ChinaDeduction2023Audit.newBaseFen_eq_sub' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:126:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_of_nonpos' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:127:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_pos' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:128:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_strict_of_pos' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:129:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_mono' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:130:0: 'LawDiff.Cases.ChinaDeduction2023Audit.newExact_le_oldExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:131:0: 'LawDiff.Cases.ChinaDeduction2023Audit.mainReport_impact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:132:0: 'LawDiff.Cases.ChinaDeduction2023Audit.crossBandFacts_inputs' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:133:0: 'LawDiff.Cases.ChinaDeduction2023Audit.crossBandFacts_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (13 jobs).
+```
+
 ## 投稿研究补充：Bp 基线
 
 **已核验。** [PriorityHeadCompile.lean](LawDiff/Law/PriorityHeadCompile.lean) 已接入库入口。Bp 独立编译每个版本的一层严格最高优先级表头，再调用现有 B1。已核验的定理涵盖单版本求值、与来源 B0 和 M 的完整内容等价、覆盖精确性、生效条目的旧值／新值／可选差额，以及 M 检查成功时两侧编译树的形状。[基线设计](docs/DECISIONS.md#独立优先级编译基线-bp)
