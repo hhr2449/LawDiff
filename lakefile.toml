@@ -3,3 +3,7 @@ defaultTargets = ["LawDiff"]
 
 [[lean_lib]]
 name = "LawDiff"
+
+[[lean_exe]]
+name = "lawdiff-eval"
+root = "scripts.Evaluate"

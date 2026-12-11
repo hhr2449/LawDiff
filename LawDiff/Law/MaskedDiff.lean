@@ -108,25 +108,30 @@ private def runPaired (old new : List (Rule n)) (restriction : Option (Guard n))
   { report, mode, oldCompiledRules := old.length, newCompiledRules := new.length,
     pairStats := result.stats }
 
-def maskedRulesDiffWithStats : List (Rule n) → List (Rule n) → MaskedResult n
+/-- Select the two inputs and optional restriction once, before compilation. -/
+def withMaskInputs (run : List (Rule n) → List (Rule n) → Option (Guard n) → α) :
+    List (Rule n) → List (Rule n) → α
   | a :: rs, b :: ss =>
-      if canMaskHead (a :: rs) (b :: ss) then runPaired rs ss (some (.not a.condition))
-      else runPaired (a :: rs) (b :: ss) none
-  | [], new => runPaired [] new none
-  | old@(_ :: _), [] => runPaired old [] none
+      if canMaskHead (a :: rs) (b :: ss) then run rs ss (some (.not a.condition))
+      else run (a :: rs) (b :: ss) none
+  | [], new => run [] new none
+  | old@(_ :: _), [] => run old [] none
+
+def maskedRulesDiffWithStats (old new : List (Rule n)) : MaskedResult n :=
+  withMaskInputs runPaired old new
 
 def maskedRulesDiff (old new : List (Rule n)) : Report n :=
   (maskedRulesDiffWithStats old new).report
 
 theorem maskedRulesDiff_fallback (old new : List (Rule n)) (miss : canMaskHead old new = false) :
     maskedRulesDiff old new = pairedRulesDiff old new := by
-  cases old <;> cases new <;> simp only [maskedRulesDiff, maskedRulesDiffWithStats, miss,
+  cases old <;> cases new <;> simp only [maskedRulesDiff, maskedRulesDiffWithStats, withMaskInputs, miss,
     Bool.false_eq_true, if_false] <;> rfl
 
 theorem maskedRulesDiff_eliminated (a b : Rule n) (rs ss : List (Rule n))
     (pass : canMaskHead (a :: rs) (b :: ss) = true) :
     maskedRulesDiff (a :: rs) (b :: ss) = restrictReport (.not a.condition) (pairedRulesDiff rs ss) := by
-  simp only [maskedRulesDiff, maskedRulesDiffWithStats, pass, if_true] <;> rfl
+  simp only [maskedRulesDiff, maskedRulesDiffWithStats, withMaskInputs, pass, if_true] <;> rfl
 
 theorem pairedRulesDiff_content (old new : List (Rule n)) (h : Env n) (o v : Outcome) (d : Option Int) :
     ReportContent (pairedRulesDiff old new) h o v d ↔ ReportContent (rulesDiff old new) h o v d :=

@@ -6,21 +6,25 @@ open LawDiff.Core LawDiff.Diff
 
 variable {n : Nat}
 
-/-- Compile at most one strictly highest-priority head in this version. -/
-def compilePriorityHead : List (Rule n) → DecisionTree n
-  | [] => compileRules []
+/-- Compile once and expose the single-version decision to the evaluation recorder. -/
+def compilePriorityHeadWithFlag : List (Rule n) → DecisionTree n × Bool
+  | [] => (compileRules [], false)
   | a :: rs =>
       if rs.all (fun r => decide (r.priority < a.priority)) then
-        .ite a.condition (.ret a.outcome) (compileRules rs)
+        (.ite a.condition (.ret a.outcome) (compileRules rs), true)
       else
-        compileRules (a :: rs)
+        (compileRules (a :: rs), false)
+
+/-- Compile at most one strictly highest-priority head in this version. -/
+def compilePriorityHead (rules : List (Rule n)) : DecisionTree n :=
+  (compilePriorityHeadWithFlag rules).1
 
 theorem compilePriorityHead_of_strict (a : Rule n) (rs : List (Rule n))
     (below : ∀ r ∈ rs, r.priority < a.priority) :
     compilePriorityHead (a :: rs) = .ite a.condition (.ret a.outcome) (compileRules rs) := by
   have pass : rs.all (fun r => decide (r.priority < a.priority)) = true := by
     simpa only [List.all_eq_true, decide_eq_true_eq] using below
-  simp [compilePriorityHead, pass]
+  simp [compilePriorityHead, compilePriorityHeadWithFlag, pass]
 
 theorem compilePriorityHead_correct (rules : List (Rule n)) (h : Env n) :
     evalTree (compilePriorityHead rules) h = evalRules rules h := by
@@ -32,7 +36,7 @@ theorem compilePriorityHead_correct (rules : List (Rule n)) (h : Env n) :
         cases hit : evalGuard a.condition h with
         | false => simp [evalTree, hit, compileRules_correct, evalRules_head_inactive a rs h hit]
         | true => simp [evalTree, hit, evalRules_head_strict a rs h hit below]
-      · simp [compilePriorityHead, List.all_eq_true, below, compileRules_correct]
+      · simp [compilePriorityHead, compilePriorityHeadWithFlag, List.all_eq_true, below, compileRules_correct]
 
 /-- A successful joint mask exposes the same root guard and true leaf in both
     independently compiled trees. The false subtrees compile the respective tails. -/
