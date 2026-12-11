@@ -1,5 +1,26 @@
 # LawDiff 项目状态
 
+## 投稿研究补充：Bp 基线
+
+**已核验。** [PriorityHeadCompile.lean](LawDiff/Law/PriorityHeadCompile.lean) 已接入库入口。Bp 独立编译每个版本的一层严格最高优先级表头，再调用现有 B1。已核验的定理涵盖单版本求值、与来源 B0 和 M 的完整内容等价、覆盖精确性、生效条目的旧值／新值／可选差额，以及 M 检查成功时两侧编译树的形状。[基线设计](docs/DECISIONS.md#独立优先级编译基线-bp)
+
+开始时位于 `main`，HEAD 为 `bf8d4d38513a2861afb8e44693aff4845974fdb1`。已有未提交修改涉及 `LegalDiff_Implementation_Tasks.md`、`README.md`、`STATUS.md`、`cases/real/china_deduction_2023/model_notes.md` 和 `docs/DECISIONS.md`。已有未跟踪项包括法国 AAH 的 `audit_task.md`、`sources.md`，`.lake/`，以及 `LawDiff_Contribution_Brief_2026-12-11.md`、`LawDiff_Next_Work_2026-12-11.md` 和各自的 `:Zone.Identifier` 文件。本次在进度和决策文件中仅插入 Bp 记录。
+
+使用 `leanprover/lean4:v4.24.0` 在仓库根目录执行 `/home/hhr/.elan/bin/lake build +LawDiff.Law.PriorityHeadCompile`。首次退出码为 `1`，`compilePriorityHead_of_strict` 的证明留下未解目标。修正时先用 `List.all_eq_true` 将逐项严格优先级前提转为布尔检查成功，再化简编译分支。相同命令重查退出码为 `0`。遍历计数、端到端耗时仍待评价。
+
+```text
+ℹ [12/12] Built LawDiff.Law.PriorityHeadCompile (557ms)
+info: LawDiff/Law/PriorityHeadCompile.lean:82:0: 'LawDiff.Law.compilePriorityHead_of_strict' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:83:0: 'LawDiff.Law.compilePriorityHead_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:84:0: 'LawDiff.Law.compilePriorityHead_of_canMaskHead' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:85:0: 'LawDiff.Law.priorityHeadRulesDiff_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:86:0: 'LawDiff.Law.priorityHeadRulesDiff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:87:0: 'LawDiff.Law.priorityHeadRulesDiff_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:88:0: 'LawDiff.Law.priorityHeadRulesDiff_masked_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/PriorityHeadCompile.lean:89:0: 'LawDiff.Law.priorityHeadRulesDiff_simplified_masked_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (12 jobs).
+```
+
 **阶段 9B1 已核验**。2023 年照护扣除的精确年度税额模型、紧凑 B0/B1 报告及主报告正确性证明已通过 Lean 4.24.0 定向检查。
 
 **阶段 9A 文档已完成**（2026-12-11）。2023 年三岁以下婴幼儿照护扣除的年度规格已整理，最终税额的整分规则待补证。
