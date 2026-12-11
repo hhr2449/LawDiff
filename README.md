@@ -2,6 +2,8 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
+**阶段 9C1 任务规格已完成。** 独立迁移案例选定法国成人残疾津贴（AAH）的 OpenFisca-France #2218 修订。审计聚焦 2023 年 10 月既有受益人的基础月额保底。模型与报告留待 9C2。[审计任务](cases/real/fr_aah_2023_transition/audit_task.md) · [法源与版本](cases/real/fr_aah_2023_transition/sources.md)
+
 **阶段 9B1 已核验。** 2023 年照护案例从同一家庭的年度事实计算旧、新精确税额。主报告取紧凑树 B1 的简化结果，税额及新减旧差额均以百分之一分计。[案例源码](LawDiff/Cases/ChinaDeduction2023Exact.lean) · [核验状态](STATUS.md)
 
 **阶段 9A 文档已完成。** 2023 年婴幼儿照护案例固定父母分配选择，比较同一人的年度综合所得税额。资格、期间和精确公式已有依据，最终整分方法待补证。[法源](cases/real/china_deduction_2023/sources.md) · [建模规格](cases/real/china_deduction_2023/model_notes.md)
