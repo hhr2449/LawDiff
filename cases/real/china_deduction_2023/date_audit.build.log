@@ -1,0 +1,119 @@
+ℹ [5/14] Replayed LawDiff.Core.Paths
+info: LawDiff/Core/Paths.lean:57:0: 'LawDiff.Core.paths_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Core/Paths.lean:58:0: 'LawDiff.Core.paths_complete' depends on axioms: [propext, Quot.sound]
+ℹ [7/14] Replayed LawDiff.Diff.Raw
+info: LawDiff/Diff/Raw.lean:78:0: 'LawDiff.Diff.leafDifferent_correct' depends on axioms: [propext]
+info: LawDiff/Diff/Raw.lean:79:0: 'LawDiff.Diff.rawDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Raw.lean:80:0: 'LawDiff.Diff.rawDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [8/14] Replayed LawDiff.Law.Compile
+info: LawDiff/Law/Compile.lean:71:0: 'LawDiff.Law.compileRules_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:72:0: 'LawDiff.Law.rulesDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/Compile.lean:73:0: 'LawDiff.Law.rulesDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+ℹ [9/14] Replayed LawDiff.Diff.Simplify
+info: LawDiff/Diff/Simplify.lean:389:0: 'LawDiff.Diff.simplifyExpr_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:390:0: 'LawDiff.Diff.simplifyGuard_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:391:0: 'LawDiff.Diff.guardUnsat_sound' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:392:0: 'LawDiff.Diff.simplifyReport_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:393:0: 'LawDiff.Diff.simplifyReport_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Diff/Simplify.lean:394:0: 'LawDiff.Diff.simplifyReport_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [10/14] Replayed LawDiff.Diff.Paired
+info: LawDiff/Diff/Paired.lean:168:0: 'LawDiff.Diff.pairedDiff_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:169:0: 'LawDiff.Diff.pairedDiff_holds_iff_raw' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:170:0: 'LawDiff.Diff.pairedDiff_exact' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:171:0: 'LawDiff.Diff.pairedDiff_entry_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Diff/Paired.lean:172:0: 'LawDiff.Diff.pairedDiff_simplified_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [11/14] Replayed LawDiff.Law.MaskedDiff
+warning: LawDiff/Law/MaskedDiff.lean:30:31: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [evalRules, applicable, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵miss]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LawDiff/Law/MaskedDiff.lean:51:70: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [topRules, List.foldl_cons, foldMax_below rs a.priority below, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵drop]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: LawDiff/Law/MaskedDiff.lean:58:22: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [applicable, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵,̵ ̵hit]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: LawDiff/Law/MaskedDiff.lean:198:0: 'LawDiff.Law.evalRules_head_inactive' depends on axioms: [propext]
+info: LawDiff/Law/MaskedDiff.lean:199:0: 'LawDiff.Law.evalRules_head_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:200:0: 'LawDiff.Law.restrictReport_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:201:0: 'LawDiff.Law.maskedRulesDiff_fallback' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:202:0: 'LawDiff.Law.maskedRulesDiff_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:203:0: 'LawDiff.Law.maskedRulesDiff_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:204:0: 'LawDiff.Law.maskedRulesDiff_entry_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:205:0: 'LawDiff.Law.maskedRulesDiff_paired_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Law/MaskedDiff.lean:206:0: 'LawDiff.Law.maskedRulesDiff_simplified_content' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [12/14] Replayed LawDiff.Cases.ChinaDeduction2023Exact
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:400:0: 'LawDiff.Cases.ChinaDeduction2023Exact.monthsByBirth_correct' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:401:0: 'LawDiff.Cases.ChinaDeduction2023Exact.eligibleMonths_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:402:0: 'LawDiff.Cases.ChinaDeduction2023Exact.deductionTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:403:0: 'LawDiff.Cases.ChinaDeduction2023Exact.deduction_doubles' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:404:0: 'LawDiff.Cases.ChinaDeduction2023Exact.deduction_zero' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:405:0: 'LawDiff.Cases.ChinaDeduction2023Exact.oldRules_eq_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:406:0: 'LawDiff.Cases.ChinaDeduction2023Exact.newRules_eq_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:407:0: 'LawDiff.Cases.ChinaDeduction2023Exact.source_formula_amounts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:408:0: 'LawDiff.Cases.ChinaDeduction2023Exact.tax_without_care_deduction' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:409:0: 'LawDiff.Cases.ChinaDeduction2023Exact.compiled_eq_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:410:0: 'LawDiff.Cases.ChinaDeduction2023Exact.oldTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:411:0: 'LawDiff.Cases.ChinaDeduction2023Exact.newTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:412:0: 'LawDiff.Cases.ChinaDeduction2023Exact.sourceMask_fallback' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:413:0: 'LawDiff.Cases.ChinaDeduction2023Exact.pairedReport_content' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:414:0: 'LawDiff.Cases.ChinaDeduction2023Exact.simplifiedReports_content' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:415:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_source_content' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:416:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_source_holds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:417:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:418:0: 'LawDiff.Cases.ChinaDeduction2023Exact.mainReport_entry_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:419:0: 'LawDiff.Cases.ChinaDeduction2023Exact.april2020_months' does not depend on any axioms
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:420:0: 'LawDiff.Cases.ChinaDeduction2023Exact.april2020_half' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:421:0: 'LawDiff.Cases.ChinaDeduction2023Exact.precision_17' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Exact.lean:422:0: 'LawDiff.Cases.ChinaDeduction2023Exact.precisionFacts_result' depends on axioms: [propext, Quot.sound]
+ℹ [13/14] Replayed LawDiff.Cases.ChinaDeduction2023Audit
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:124:0: 'LawDiff.Cases.ChinaDeduction2023Audit.oldDeductionFen_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:125:0: 'LawDiff.Cases.ChinaDeduction2023Audit.newBaseFen_eq_sub' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:126:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_of_nonpos' depends on axioms: [propext]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:127:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_pos' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:128:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_strict_of_pos' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:129:0: 'LawDiff.Cases.ChinaDeduction2023Audit.annualTax_mono' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:130:0: 'LawDiff.Cases.ChinaDeduction2023Audit.newExact_le_oldExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:131:0: 'LawDiff.Cases.ChinaDeduction2023Audit.mainReport_impact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:132:0: 'LawDiff.Cases.ChinaDeduction2023Audit.crossBandFacts_inputs' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023Audit.lean:133:0: 'LawDiff.Cases.ChinaDeduction2023Audit.crossBandFacts_result' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [14/14] Built LawDiff.Cases.ChinaDeduction2023DateAudit (1.9s)
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:167:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.lateMonths_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:168:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.deduction_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:169:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.tax_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:170:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.bugTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:171:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.dateReport_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:172:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.dateReport_entry_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:173:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.dateReport_impact_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:174:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.crossBand_date_inputs' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:175:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.crossBand_date_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Build completed successfully (14 jobs).

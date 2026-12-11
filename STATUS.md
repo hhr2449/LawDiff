@@ -1,5 +1,54 @@
 # LawDiff 项目状态
 
+## 投稿研究补充：2023 生效日期错误审计
+
+**已核验（2026-12-12）。** 起始 `main` 与 `origin/main` 同在 `2339a370cab4949ab3041f5c9647ef774ecacd09`。起始跟踪文件无修改，未跟踪项为本地 `.lake/` 缓存及两份计划文档的 `:Zone.Identifier` 下载标记。入口导入新的日期审计模块；9B1 模型仅开放原份额守卫并提供复用同一年度税表的树构造及求值接口。[证明源码](LawDiff/Cases/ChinaDeduction2023DateAudit.lean)
+
+实际报告 `dateReport = simplifyReport (pairedDiff bugTree newTree)` 从人工错误指向正确修订。已证有效域内扣除次序和税额反序、树与独立公式对应、报告覆盖及完整逐条金额。命中恰为漏扣且错误税基为正。`crossBand_date_result` 将两棵树与报告内容 `(value 11300000, value 10500000, some (-800000))` 绑定到同一个有效输入。上述输出单位为百分之一分。[审计说明](cases/real/china_deduction_2023/date_audit.md)
+
+**定向核验。** 在 `/home/hhr/LawDiff` 使用 `leanprover/lean4:v4.24.0`，两次均执行同一条命令：
+
+```sh
+/home/hhr/.elan/bin/lake build +LawDiff.Cases.ChinaDeduction2023DateAudit
+```
+
+首次退出码 **1**，未解目标位于 `dateReport_impact_iff` 的税基差恒等式。原始错误摘要：
+
+```text
+error: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:123:4: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a - b ≥ 0
+  a - c ≥ 1
+where
+ a := newDeductionFen h
+ b := bugDeductionFen h
+ c := deductionFen Standard.revised h
+```
+
+展开税基使 `omega` 同时看到新版扣除的别名与展开形式。仅把该恒等式写成两侧共享同一个 `newDeductionFen h` 的减法式，再用整数算术消去共同余额。定理前提、模型和差额方向均沿用原定义。重查退出码 **0**，首次成功后停止。以下保留目标模块原始输出，完整 Lake 输出含导入模块消息。[完整成功日志](cases/real/china_deduction_2023/date_audit.build.log)
+
+```text
+ℹ [14/14] Built LawDiff.Cases.ChinaDeduction2023DateAudit (1.9s)
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:167:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.lateMonths_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:168:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.deduction_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:169:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.tax_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:170:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.bugTree_eval' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:171:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.dateReport_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:172:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.dateReport_entry_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:173:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.dateReport_impact_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:174:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.crossBand_date_inputs' depends on axioms: [propext, Quot.sound]
+info: LawDiff/Cases/ChinaDeduction2023DateAudit.lean:175:0: 'LawDiff.Cases.ChinaDeduction2023DateAudit.crossBand_date_result' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Build completed successfully (14 jobs).
+```
+
+已修正 9B1 建模说明中的影响摘要状态，更新贡献摘要和后续任务。评测设计固定三组来源输入的四方法比较与两组紧凑树对照，每配置一次。计时与记录入口待实现，评价、基准、报告导出和测试套件未执行。[首批清单及指标](docs/EVALUATION_PLAN.md)
+
 ## 投稿研究补充：2023 影响摘要
 
 **已核验。** [审计模块](LawDiff/Cases/ChinaDeduction2023Audit.lean) 复用已核验的 9B1 模型。`newExact_le_oldExact` 陈述有效输入下精确税额不增。`mainReport_impact_iff` 将实际主报告的命中条件刻画为旧制照护扣除和未截断旧税基均为正。`crossBandFacts_result` 将 98,000 元工资、父母各半的跨档见证绑定到两棵树及实际报告，精确税额从 1,130 元减至 1,050 元。[输入、人工摘要与证明边界](cases/real/china_deduction_2023/audit_notes.md)
@@ -79,7 +128,7 @@ Build completed successfully (12 jobs).
 | 9 后续 | 2023 年度最终整分税额 | 年度整分依据待补证 |
 | 9C1 | 法国 AAH 独立改版审计选题与任务规格 | 文档已完成 |
 | 9C2 | 法国 AAH 首月模型、差分报告与保护结论 | 未开始 |
-| 10 | 固定评价方案和记录入口 | 未开始 |
+| 10 | 固定评价方案和记录入口 | 首批方案已固定，记录入口待实现 |
 | 11A | 执行已固定的评价 | 未开始 |
 | 11B | 基于实际证据的论文与复现说明 | 未开始 |
 

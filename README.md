@@ -2,6 +2,8 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
+**2023 年生效日期错误审计已核验。** 人工把提高标准推迟到 9 月后，实际报告恰好命中少扣且错误税基为正的案件。98,000 元工资见证的精确年度税额由错误的 1,130 元修正为 1,050 元。来源层 B0、B1、Bp、M 的首批评测清单已固定，运行数据待取得。[审计说明](cases/real/china_deduction_2023/date_audit.md) · [评测方案](docs/EVALUATION_PLAN.md)
+
 **阶段 9C1 任务规格已完成。** 独立迁移案例选定法国成人残疾津贴（AAH）的 OpenFisca-France #2218 修订。审计聚焦 2023 年 10 月既有受益人的基础月额保底。模型与报告留待 9C2。[审计任务](cases/real/fr_aah_2023_transition/audit_task.md) · [法源与版本](cases/real/fr_aah_2023_transition/sources.md)
 
 **阶段 9B1 已核验。** 2023 年照护案例从同一家庭的年度事实计算旧、新精确税额。主报告取紧凑树 B1 的简化结果，税额及新减旧差额均以百分之一分计。[案例源码](LawDiff/Cases/ChinaDeduction2023Exact.lean) · [核验状态](STATUS.md)

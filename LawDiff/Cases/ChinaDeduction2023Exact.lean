@@ -93,13 +93,13 @@ private def toTree : Partition → DecisionTree 5
   | .row _ amount => .ret (.value amount)
   | .branch g yes no => .ite g (toTree yes) (toTree no)
 
-private def pairGuard (own spouse : Int) : Guard 5 :=
+def pairGuard (own spouse : Int) : Guard 5 :=
   .and (.eq (.var 3) (.lit own)) (.eq (.var 4) (.lit spouse))
 
-private def sharesGuard : Guard 5 :=
+def sharesGuard : Guard 5 :=
   .or (pairGuard 0 100) (.or (pairGuard 50 50) (pairGuard 100 0))
 
-private theorem sharesGuard_correct (h : Env 5) :
+theorem sharesGuard_correct (h : Env 5) :
     evalGuard sharesGuard h = true ↔ LegalShares h := by
   simp [sharesGuard, pairGuard, LegalShares, evalGuard, evalExpr]
 
@@ -172,6 +172,15 @@ private theorem taxRows_eval (rowId : String) (b : Expr 5) (h : Env 5) :
   simp only [taxRows, toTree, evalTree, evalLeaf, evalGuard, evalExpr, Expr.sub,
     decide_eq_true_eq, annualTax, value_ite, Int.sub_eq_add_neg, Int.mul_zero, Int.neg_zero,
     Int.add_zero] <;> rfl
+
+/-- Apply the same annual schedule to an annual care deduction expressed in fen. -/
+def annualTreeForDeduction (deduction : Expr 5) : DecisionTree 5 :=
+  toTree (taxRows "" (baseExpr deduction))
+
+theorem annualTreeForDeduction_eval (deduction : Expr 5) (h : Env 5) :
+    evalTree (annualTreeForDeduction deduction) h =
+      .value (annualTax (commonBalanceFen h - evalExpr deduction h)) :=
+  taxRows_eval "" (baseExpr deduction) h
 
 private def annualRows : Partition → Partition
   | .row id deduction => taxRows id (baseExpr deduction)
