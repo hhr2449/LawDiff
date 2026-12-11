@@ -2,7 +2,7 @@
 
 给定同一组案件事实和两套已经明确解释的计算型法规，哪些案件的法律效果发生变化，每案变多少，依据哪些条款？LawDiff 研究怎样用通用算法生成这样的报告，并用 Lean 检查报告恰好覆盖全部变化。
 
-**阶段 7A 已整理 2018 年第四季度工资薪金个税的法源与建模规格。** 最终月税的整分规则待补证，规格未冻结，阶段 7B 未开始。[法源与税表](cases/real/china_iit_2018/sources.md) · [建模规格](cases/real/china_iit_2018/model_notes.md)
+**阶段 7B1 已核验。** 2018 年第四季度工资薪金个税案例比较整分转换前的精确公式税额（百分之一分）。实际导出 81 条原始条目、63 条简化候选条目。阶段 7B2 的最终月税整分规则待补证。[精确公式报告](cases/real/china_iit_2018/report-exact.md) · [法源与税表](cases/real/china_iit_2018/sources.md) · [建模规格](cases/real/china_iit_2018/model_notes.md)
 
 **阶段 6 已核验。** 通用简化保持报告覆盖和逐条内容，合成补贴报告由 15 条自动化简为 2 条。[简化报告](cases/synthetic/transitional_benefit/report-simplified.md) · [原始报告](cases/synthetic/transitional_benefit/report.md) · [阶段表](STATUS.md)
 
